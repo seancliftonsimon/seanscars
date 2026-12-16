@@ -60,6 +60,9 @@ export default function GuestsScreen() {
   const invitesOut = d.send.sent > 0;
   const booked = data.venues.find((v) => v.id === season.venueOptionId);
   const seatTally = tallySeats(buildParties(data.people, data.invitations), season.capacity && season.capacity > 0 ? season.capacity : DEFAULT_SEATS);
+  // The guest list keeps declined invitations visible; the seat map does not.
+  const onListCount = seatTally.total + data.invitations.reduce((n, inv) =>
+    inv.status === 'declined' ? n + 1 + Math.max(0, Math.floor(Number(inv.plusOnes) || 0)) : n, 0);
   const answers: Record<View, string> = {
     list: capacityVerdict(d.projection, basis).text,
     seats: seatTally.free >= 0
@@ -80,7 +83,7 @@ export default function GuestsScreen() {
           current={view}
           defaultView="list"
           views={[
-            { id: 'list', label: 'Guest list', count: data.invitations.filter((i) => i.status !== 'not-inviting').length },
+            { id: 'list', label: 'Guest list', count: onListCount },
             { id: 'seats', label: 'Seats', count: seatTally.total },
             { id: 'send', label: 'Send invitations', count: d.send.toSend },
             { id: 'replies', label: 'Replies', count: inbox.length, attention: true },
@@ -93,7 +96,7 @@ export default function GuestsScreen() {
             <HeadcountSummary season={season} projection={d.projection} basis={basis} phase={phase.id} venueName={booked?.name} />
           </div>
         )}
-        {view === 'list' && <GuestList derived={d} phase={phase.id} onOpenPerson={openPerson} />}
+        {view === 'list' && <GuestList derived={d} phase={phase.id} onListCount={onListCount} onOpenPerson={openPerson} />}
         {view === 'seats' && <Seats onOpenPerson={openPerson} />}
         {view === 'send' && <SendInvites derived={d} onOpenPerson={openPerson} />}
         {view === 'replies' && <Replies onOpenPerson={openPerson} />}

@@ -14,7 +14,7 @@ import { INVITATION_OPTIONS } from '../../components/status';
 import { INVITATION_STATUS_LABEL, INVITATION_STATUS_ORDER } from '../../logic/labels';
 import { presentingIds } from '../../logic/headcount';
 import { plural } from '../../logic/dates';
-import type { InvitationStatus, PhaseId } from '../../types';
+import type { Invitation, InvitationStatus, PhaseId } from '../../types';
 
 type Filter = 'all' | InvitationStatus | 'off';
 
@@ -23,14 +23,19 @@ const NEW_INVITATION = { status: 'invite?' as const, plusOnes: 0, brunch: false,
 /** Statuses that only make sense once invitations are out. */
 const AFTER_SEND: InvitationStatus[] = ['invited', 'maybe', 'declined'];
 
+const plusOneCount = (inv?: Invitation) => Math.max(0, Math.floor(Number(inv?.plusOnes) || 0));
+const namedPlusOnes = (inv?: Invitation) =>
+  (inv?.plusOneNames ?? []).slice(0, plusOneCount(inv)).map((name) => name.trim()).filter(Boolean);
+
 interface Props {
   derived: Derived;
   phase: PhaseId;
+  onListCount: number;
   onOpenPerson: (id: string) => void;
 }
 
 /** Build and sort the guest list, with the projection updating as you go. */
-export default function GuestList({ derived, phase, onOpenPerson }: Props) {
+export default function GuestList({ derived, phase, onListCount, onOpenPerson }: Props) {
   const { season, data } = usePlanner();
   const { seasons } = useSeason();
   const update = useUndoableUpdate();
@@ -48,7 +53,7 @@ export default function GuestList({ derived, phase, onOpenPerson }: Props) {
   const counts = derived.projection.counts;
   const offList = data.people.filter((p) => !invById.has(p.id)).length;
   const filters: { id: Filter; label: string; n: number }[] = [
-    { id: 'all', label: 'On this year’s list', n: data.invitations.filter((i) => i.status !== 'not-inviting').length },
+    { id: 'all', label: 'On this year’s list', n: onListCount },
     ...INVITATION_STATUS_ORDER.filter((s) => invitesOut || !AFTER_SEND.includes(s) || counts[s] > 0).map((s) => ({
       id: s as Filter,
       label: INVITATION_STATUS_LABEL[s],
@@ -61,9 +66,12 @@ export default function GuestList({ derived, phase, onOpenPerson }: Props) {
     const q = query.trim().toLowerCase();
     const rank = (s?: InvitationStatus) => (s ? INVITATION_STATUS_ORDER.indexOf(s) : 99);
     return data.people
-      .map((person) => ({ person, inv: invById.get(person.id) }))
-      .filter(({ person, inv }) => {
-        if (q) return [person.name, person.email ?? '', ...(person.aliases ?? [])].some((s) => s.toLowerCase().includes(q));
+      .map((person) => {
+        const inv = invById.get(person.id);
+        return { person, inv, companions: namedPlusOnes(inv) };
+      })
+      .filter(({ person, inv, companions }) => {
+        if (q) return [person.name, person.email ?? '', ...(person.aliases ?? []), ...companions].some((s) => s.toLowerCase().includes(q));
         if (filter === 'off') return !inv;
         if (!inv) return false;
         if (filter === 'all') return inv.status !== 'not-inviting';
@@ -72,13 +80,18 @@ export default function GuestList({ derived, phase, onOpenPerson }: Props) {
       .sort((a, b) => rank(a.inv?.status) - rank(b.inv?.status) || a.person.name.localeCompare(b.person.name));
   }, [data.people, invById, filter, query]);
 
+  const exactQuery = query.trim().toLowerCase();
+  const showAdd = exactQuery !== '' && !rows.some(({ person, companions }) =>
+    [person.name, ...companions].some((name) => name.toLowerCase() === exactQuery),
+  );
+
   if (!season) return null;
   const sid = season.id;
 
   async function addPerson(e: FormEvent) {
     e.preventDefault();
     const name = query.trim();
-    if (!name) return;
+    if (!showAdd) return;
     let id = '';
     const ok = await write(async () => {
       id = await createRecord(peopleCol(), { name });
@@ -120,8 +133,6 @@ export default function GuestList({ derived, phase, onOpenPerson }: Props) {
     );
     setBusy(false);
   }
-
-  const showAdd = query.trim() !== '' && !rows.some((r) => r.person.name.toLowerCase() === query.trim().toLowerCase());
 
   return (
     <div className="pl-stack pl-guestlist">
@@ -166,13 +177,18 @@ export default function GuestList({ derived, phase, onOpenPerson }: Props) {
         )
       ) : (
         <ul className="pl-list" aria-label="Guests">
-          {rows.map(({ person, inv }) => (
+          {rows.map(({ person, inv, companions }) => (
             <li key={person.id}>
               <div className="pl-list-row pl-guest-row">
                 <div className="pl-list-main">
                   <button type="button" className="pl-list-title" onClick={() => onOpenPerson(person.id)}>
                     {person.name}
                   </button>
+                  {companions.length > 0 && (
+                    <span className="pl-list-meta">
+                      {companions.length === 1 ? 'Plus-one' : 'Plus-ones'}: {companions.join(', ')}
+                    </span>
+                  )}
                   {(inv?.notes || presenting.has(person.id)) && (
                     <span className="pl-list-meta">
                       {presenting.has(person.id) && (
