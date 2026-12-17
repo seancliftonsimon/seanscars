@@ -96,7 +96,7 @@ export default function GuestsScreen() {
             <HeadcountSummary season={season} projection={d.projection} basis={basis} phase={phase.id} venueName={booked?.name} />
           </div>
         )}
-        {view === 'list' && <GuestList derived={d} phase={phase.id} onListCount={onListCount} onOpenPerson={openPerson} />}
+        {view === 'list' && <GuestList key={season.id} derived={d} phase={phase.id} onListCount={onListCount} onOpenPerson={openPerson} />}
         {view === 'seats' && <Seats onOpenPerson={openPerson} />}
         {view === 'send' && <SendInvites derived={d} onOpenPerson={openPerson} />}
         {view === 'replies' && <Replies onOpenPerson={openPerson} />}

@@ -14,6 +14,11 @@ import { INVITATION_OPTIONS } from '../../components/status';
 import { INVITATION_STATUS_LABEL, INVITATION_STATUS_ORDER } from '../../logic/labels';
 import { presentingIds } from '../../logic/headcount';
 import { plural } from '../../logic/dates';
+import { isSeated } from '../../logic/seats';
+import {
+  LIKELIHOODS, likelihoodStorageKey, likelihoodTotals, plusOneCount, plusOneKey, readLikelihoods,
+  type Likelihood,
+} from '../../logic/plusOneLikelihood';
 import type { Invitation, InvitationStatus, PhaseId } from '../../types';
 
 type Filter = 'all' | InvitationStatus | 'off';
@@ -23,7 +28,6 @@ const NEW_INVITATION = { status: 'invite?' as const, plusOnes: 0, brunch: false,
 /** Statuses that only make sense once invitations are out. */
 const AFTER_SEND: InvitationStatus[] = ['invited', 'maybe', 'declined'];
 
-const plusOneCount = (inv?: Invitation) => Math.max(0, Math.floor(Number(inv?.plusOnes) || 0));
 const namedPlusOnes = (inv?: Invitation) =>
   (inv?.plusOneNames ?? []).slice(0, plusOneCount(inv)).map((name) => name.trim()).filter(Boolean);
 
@@ -44,6 +48,32 @@ export default function GuestList({ derived, phase, onListCount, onOpenPerson }:
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
+  const storageKey = likelihoodStorageKey(season?.id ?? '');
+  const [likelihoods, setLikelihoods] = useState(() => {
+    try {
+      return readLikelihoods(window.localStorage.getItem(storageKey));
+    } catch {
+      return {};
+    }
+  });
+  const [storageFailed, setStorageFailed] = useState(false);
+  const outlook = useMemo(
+    () => likelihoodTotals(data.invitations, likelihoods),
+    [data.invitations, likelihoods],
+  );
+
+  function setLikelihood(key: string, value: Likelihood | '') {
+    const next = { ...likelihoods };
+    if (value) next[key] = value;
+    else delete next[key];
+    setLikelihoods(next);
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(next));
+      setStorageFailed(false);
+    } catch {
+      setStorageFailed(true);
+    }
+  }
 
   const invitesOut = phase !== 'setup' && phase !== 'lists';
   const invById = useMemo(() => new Map(data.invitations.map((i) => [i.id, i])), [data.invitations]);
@@ -136,6 +166,21 @@ export default function GuestList({ derived, phase, onListCount, onOpenPerson }:
 
   return (
     <div className="pl-stack pl-guestlist">
+      {outlook.all > outlook.primary && (
+        <section className="pl-card pl-plus-outlook" aria-label="Plus-one headcount">
+          <dl aria-live="polite">
+            <div><dt>With certain +1s</dt><dd>{outlook.withCertain}</dd></div>
+            <div><dt>With possible +1s too</dt><dd>{outlook.withPossible}</dd></div>
+            <div><dt>With all +1s</dt><dd>{outlook.all}</dd></div>
+          </dl>
+          <p className="pl-small pl-muted">
+            Includes {plural(outlook.primary, 'main invitee')}, excluding declines.
+            {outlook.counts.unmarked > 0 && ` ${outlook.counts.unmarked} +1s unmarked.`}
+            {outlook.counts.unlikely > 0 && ` ${outlook.counts.unlikely} +1s unlikely.`}
+            {' '}{storageFailed ? 'Could not save. Changes may be lost when you leave.' : 'Estimates stay in this browser.'}
+          </p>
+        </section>
+      )}
       <form className="pl-toolbar" onSubmit={addPerson} role="search">
         <input
           type="search"
@@ -184,7 +229,30 @@ export default function GuestList({ derived, phase, onListCount, onOpenPerson }:
                   <button type="button" className="pl-list-title" onClick={() => onOpenPerson(person.id)}>
                     {person.name}
                   </button>
-                  {companions.length > 0 && (
+                  {inv && isSeated(inv.status) && plusOneCount(inv) > 0 ? (
+                    <div className="pl-plus-estimates">
+                      {Array.from({ length: plusOneCount(inv) }, (_, slot) => {
+                        const key = plusOneKey(inv, slot);
+                        const name = inv.plusOneNames?.[slot]?.trim();
+                        const label = name ?? '';
+                        return (
+                          <label className="pl-plus-estimate" key={key}>
+                            <span>{label ? `+1: ${label}` : plusOneCount(inv) === 1 ? 'Unnamed +1' : `Unnamed +1 (${slot + 1})`}</span>
+                            <select
+                              aria-label={`Attendance estimate for ${person.name}’s +1 ${slot + 1}${label ? `, ${label}` : ''}`}
+                              value={likelihoods[key] ?? ''}
+                              onChange={(e) => setLikelihood(key, e.target.value as Likelihood | '')}
+                            >
+                              <option value="">Unmarked</option>
+                              {LIKELIHOODS.map((value) => (
+                                <option key={value} value={value}>{value[0].toUpperCase() + value.slice(1)}</option>
+                              ))}
+                            </select>
+                          </label>
+                        );
+                      })}
+                    </div>
+                  ) : companions.length > 0 && (
                     <span className="pl-list-meta">
                       {companions.length === 1 ? 'Plus-one' : 'Plus-ones'}: {companions.join(', ')}
                     </span>

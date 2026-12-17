@@ -16,3 +16,13 @@
 .pl-reply-edit .pl-field:first-child { flex: 1 1 14rem; }
 .pl-people-inline { line-height: 1.8; }
 .pl-root .pl-final .pl-section-head h2 { font-size: var(--pl-fs-md); }
+
+/* Planner-only companion estimates; do not take space in the action column. */
+.pl-plus-estimates { display: flex; flex-direction: column; gap: var(--pl-s1); margin-top: var(--pl-s1); }
+.pl-plus-estimate { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; color: var(--pl-muted); font-size: var(--pl-fs-sm); }
+.pl-plus-estimate select { width: auto; min-height: 2.75rem; padding: 0.25rem 0.5rem; font-size: var(--pl-fs-sm); }
+.pl-plus-outlook dl { display: flex; flex-wrap: wrap; gap: var(--pl-s2) var(--pl-s5); margin: 0; }
+.pl-plus-outlook dl > div { min-width: 7.5rem; }
+.pl-plus-outlook dt { color: var(--pl-muted); font-size: var(--pl-fs-sm); }
+.pl-plus-outlook dd { margin: 0; font-size: var(--pl-fs-lg); font-weight: 700; font-variant-numeric: tabular-nums; }
+.pl-plus-outlook p { margin: var(--pl-s2) 0 0; }
