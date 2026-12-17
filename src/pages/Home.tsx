@@ -1,13 +1,15 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Calendar, MapPin, Clock } from "lucide-react";
+import { currentSharemony as show } from "../data/currentSharemony";
 import "./Home.css";
 
 const Home = () => {
 	const [curtainOpen, setCurtainOpen] = useState(false);
 
 	useEffect(() => {
-		setTimeout(() => setCurtainOpen(true), 300);
+		const timer = setTimeout(() => setCurtainOpen(true), 300);
+		return () => clearTimeout(timer);
 	}, []);
 
 	return (
@@ -19,30 +21,30 @@ const Home = () => {
 
 				<div className="hero-content">
 					<h1 className="hero-title">
-						The <span className="gold-text">2026 Award</span> Sharemony
+						The <span className="gold-text">7th Annual</span> Award Sharemony
 					</h1>
 
 					<div className="hero-details">
 						<div className="detail-item">
 							<Calendar size={20} />
-							<span>Saturday March 7, 2026</span>
+							<time dateTime={show.isoDay}>{show.day}</time>
 						</div>
 						<div className="detail-item">
 							<MapPin size={20} />
-							<span>The Eaton Hotel Theater, Washington, DC</span>
+							<span>{show.venue}, Washington, DC</span>
 						</div>
 						<div className="detail-item">
 							<Clock size={20} />
-							<span>7 PM - 10 PM</span>
+							<span>{show.time}</span>
 						</div>
 					</div>
 
 					<div className="hero-actions">
 						<Link to="/rsvp" className="btn btn-primary">
-							Reserve Your Seat
+							RSVP
 						</Link>
 						<Link to="/info" className="btn">
-							Learn More
+							Event details
 						</Link>
 					</div>
 				</div>
@@ -58,22 +60,18 @@ const Home = () => {
 						<div className="about-text fade-in">
 							<h2>The Sharemony</h2>
 							<p>
-								Join us for an unforgettable evening celebrating the art of
-								cinema. The Sharemony features not only the Seanscars, but awards from anyone who'd like to take part!
+								The Seanscars return, alongside awards made up and presented by friends.
 							</p>
 							<p>
-								This unique awards ceremony brings together film enthusiasts to share their favorite
-								films, celebrate the magic of movies, and present their own creative awards in a night of
-								recognition and celebration.
+								Come cheer for your favorites, or claim a spot to present an award of your own.
 							</p>
 						</div>
 
 						{/* CTA Section */}
 						<div className="cta-content text-center">
-							<h2 className="gold-text">Don't Miss Out</h2>
+							<h2 className="gold-text">Coming to the show?</h2>
 							<p className="cta-text">
-								Secure your place at the most anticipated film celebration of the
-								year
+								Let us know if you can make it.
 							</p>
 							<Link to="/rsvp" className="btn btn-primary btn-large">
 								RSVP Now

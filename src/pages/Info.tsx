@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Calendar, Clock, Navigation, Award, Users, FileText, ChevronDown, ChevronUp } from 'lucide-react';
+import { currentSharemony as show } from '../data/currentSharemony';
 import './Info.css';
 
 const Info = () => {
@@ -11,7 +12,7 @@ const Info = () => {
             <div className="info-hero">
                 <div className="container">
                     <h1 className="fade-in">Event Information</h1>
-                    <p className="info-subtitle fade-in">Everything you need to know about The 2026 Award Sharemony</p>
+                    <p className="info-subtitle fade-in">{show.title}</p>
                 </div>
             </div>
 
@@ -28,20 +29,14 @@ const Info = () => {
                                 <div className="timeline-item">
                                     <Clock size={20} />
                                     <div>
-                                        <strong>Sharemony: 7:00 PM - 10:00 PM</strong>
-                                        <span>The Eaton Hotel Theater</span>
-                                        <span className="venue-address">1201 K St NW, Washington, DC 20005</span>
-                                    </div>
-                                </div>
-                                <div className="timeline-item">
-                                    <Clock size={20} />
-                                    <div>
-                                        <strong>Seanity Fair After Party: 10:30 PM - Late</strong>
+                                        <strong>{show.day} · {show.time}</strong>
+                                        <span>{show.venue}</span>
+                                        <span className="venue-address">{show.address}</span>
                                     </div>
                                 </div>
                             </div>
                             <a
-                                href="https://maps.google.com/?q=1201+K+St+NW+Washington+DC+20005"
+                                href={show.directions}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="btn btn-primary"
@@ -61,20 +56,14 @@ const Info = () => {
                                 <div className="guideline-card">
                                     <h3>Dress Code</h3>
                                     <p>
-                                        Wear something fancy or flashy that makes you feel good -- think red carpet, or just something you'd wear to a nice dinner.
+                                        {show.dress}
                                     </p>
                                 </div>
 
                                 <div className="guideline-card">
-                                    <h3>Dining Options</h3>
-                                    <p>
-                                        <strong>We recommend guests dine before the show.</strong>
-                                    </p>
-                                    <p>
-                                        There are many excellent restaurants near The Eaton Hotel Theater. 
-                                        We suggest making reservations in advance at nearby establishments 
-                                        in the K Street and downtown DC area.
-                                    </p>
+                                    <h3>Getting There</h3>
+                                    <p>4EYE is a short walk from Waterfront Metro on the Green Line.</p>
+                                    <p><a href={show.venueGuide}>Parking and accessibility at 4EYE</a></p>
                                 </div>
                             </div>
                         </div>
@@ -107,7 +96,7 @@ const Info = () => {
                                     <li>The Coleden Globes</li>
                                 </ul>
                                 <p>
-                                    If you'd like to present, think of a punny name for your awards and decide what you'd like to spotlight from 2024. It could be books, video games, celebrity news stories, "Best Bagel I Had All Year," anything you feel moved to share! You can give just one award or ten in a row — it's up to you.
+                                    If you'd like to present, think of a punny name for your awards and decide what you’d like to spotlight from the past year. It could be books, video games, celebrity news stories, "Best Bagel I Had All Year," anything you feel moved to share! You can give just one award or ten in a row — it's up to you.
                                 </p>
                             </div>
                         )}

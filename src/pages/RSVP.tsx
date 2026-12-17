@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { CheckCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { db } from '../services/firebase';
+import { currentSharemony as show } from '../data/currentSharemony';
 import './RSVP.css';
-
-/** Season the RSVP form currently collects for; the planner files replies under it. */
-const RSVP_SEASON = '2027';
 
 const RSVP = () => {
     const [formData, setFormData] = useState({
@@ -15,8 +14,7 @@ const RSVP = () => {
         rsvp: '',
         guestsComment: '',
         attendanceType: '',
-        awardName: '',
-        brunch: false
+        awardName: ''
     });
 
     const [submitted, setSubmitted] = useState(false);
@@ -45,48 +43,32 @@ const RSVP = () => {
             email: formData.email,
             rsvp: formData.rsvp,
             guestsComment: formData.guestsComment,
-            attendanceType: formData.attendanceType,
-            awardName: formData.awardName,
+            attendanceType: formData.rsvp !== 'regretfully' && formData.attendanceType === 'present' ? 'present' : 'guest',
+            awardName: formData.rsvp !== 'regretfully' && formData.attendanceType === 'present' ? formData.awardName.trim() : '',
         };
 
         try {
-            const response = await fetch('https://formspree.io/f/meoykkzy', {
+            const response = import.meta.env.MODE === 'fake' ? { ok: true } : await fetch('https://formspree.io/f/meoykkzy', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
                 body: JSON.stringify({
                     ...fields,
-                    brunch: formData.brunch ? 'Yes' : 'No'
+                    brunch: 'No'
                 }),
             });
 
             if (response.ok) {
-                // Also file the reply in the planner's RSVP inbox, only once
-                // Formspree has accepted it so a retried submission can't
-                // leave duplicates. Best effort: a failure is only logged.
+                // Formspree acceptance is authoritative. Mirror the reply to the planner when available.
                 addDoc(collection(db, 'rsvps'), {
                     ...fields,
-                    brunch: formData.brunch,
+                    brunch: false,
                     createdAt: serverTimestamp(),
                     source: 'site',
-                    seasonHint: RSVP_SEASON,
+                    seasonHint: show.season,
                 }).catch((err) => console.error('Saving RSVP to the planner failed', err));
                 setSubmitted(true);
-                // Reset form after 3 seconds
-                setTimeout(() => {
-                    setSubmitted(false);
-                    setFormData({
-                        firstName: '',
-                        lastName: '',
-                        email: '',
-                        rsvp: '',
-                        guestsComment: '',
-                        attendanceType: '',
-                        awardName: '',
-                        brunch: false
-                    });
-                }, 3000);
             } else {
                 throw new Error('Failed to submit RSVP. Please try again.');
             }
@@ -111,37 +93,29 @@ const RSVP = () => {
                         <div className="rsvp-info slide-in-left">
                             <h2>Event Details</h2>
                             <div className="info-card">
-                                <h3>Time</h3>
-                                <p>7:00 PM - 10:00 PM</p>
-                                <p>Seanity Fair After Party: 10:30 PM</p>
+                                <h3>When</h3>
+                                <p>{show.day} · {show.time}</p>
                             </div>
 
                             <div className="info-card">
-                                <h3>Venue</h3>
-                                <p><strong>The Eaton Hotel Theater</strong></p>
-                                <p>Washington, DC</p>
+                                <h3>Where</h3>
+                                <p><strong>{show.venue}</strong></p>
+                                <p>{show.address}</p>
+                                <Link to="/info">Directions and access</Link>
                             </div>
 
                             <div className="info-card">
-                                <h3>Dress Code</h3>
-                                <p>Wear something fancy or flashy that makes you feel good -- think red carpet, or just something you'd wear to a nice dinner.</p>
-                            </div>
-
-                            <div className="info-card">
-                                <h3>What to Expect</h3>
-                                <ul>
-                                    <li>Awards Ceremony (7:00 PM - 10:00 PM)</li>
-                                    <li>Seanity Fair After Party (10:30 PM)</li>
-                                </ul>
+                                <h3>What to wear</h3>
+                                <p>{show.dress}</p>
                             </div>
                         </div>
 
                         <div className="rsvp-form-container slide-in-right">
                             {submitted ? (
-                                <div className="success-message">
+                                <div className="success-message" role="status">
                                     <CheckCircle size={64} />
                                     <h2>Thank You!</h2>
-                                    <p>Your RSVP has been received. We look forward to seeing you at the ceremony!</p>
+                                    <p>Your RSVP is in. Thanks for letting us know!</p>
                                 </div>
                             ) : (
                                 <form className="rsvp-form" onSubmit={handleSubmit}>
@@ -235,69 +209,35 @@ const RSVP = () => {
                                     </div>
 
                                     <div className="form-group">
-                                        <label htmlFor="guestsComment">Guests / Comment *</label>
+                                        <label htmlFor="guestsComment">Plus-one name or a note (optional)</label>
                                         <input
                                             type="text"
                                             id="guestsComment"
                                             name="guestsComment"
                                             value={formData.guestsComment}
                                             onChange={handleChange}
-                                            placeholder="List any plus ones here - or if you're Godzilla, list a minus one"
-                                            required
+                                            placeholder="If you’re bringing someone, enter their name"
                                         />
                                     </div>
 
-                                    <div className="form-group">
-                                        <label>At the Sharemony I'd like to *</label>
-                                        <div className="radio-group">
-                                            <label className="radio-label">
+                                    {formData.rsvp && formData.rsvp !== 'regretfully' && (
+                                        <div className="form-group">
+                                            <label className="checkbox-label">
                                                 <input
-                                                    type="radio"
-                                                    name="attendanceType"
-                                                    value="guest"
-                                                    checked={formData.attendanceType === 'guest'}
-                                                    onChange={handleChange}
-                                                    required
-                                                />
-                                                <span>Attend only as an esteemed guest</span>
-                                            </label>
-                                            <label className="radio-label">
-                                                <input
-                                                    type="radio"
-                                                    name="attendanceType"
-                                                    value="present"
+                                                    type="checkbox"
                                                     checked={formData.attendanceType === 'present'}
-                                                    onChange={handleChange}
-                                                    required
+                                                    onChange={(e) => setFormData({ ...formData, attendanceType: e.target.checked ? 'present' : 'guest' })}
                                                 />
-                                                <span>Present some awards of my own</span>
+                                                <span>I’d like to present an award.</span>
                                             </label>
+                                            {formData.attendanceType === 'present' && (
+                                                <>
+                                                    <label htmlFor="awardName">Working title (optional)</label>
+                                                    <input type="text" id="awardName" name="awardName" value={formData.awardName} onChange={handleChange} />
+                                                </>
+                                            )}
                                         </div>
-                                    </div>
-
-                                    <div className="form-group">
-                                        <label htmlFor="awardName">If you'd like to give our your own awards, what will they be called?</label>
-                                        <input
-                                            type="text"
-                                            id="awardName"
-                                            name="awardName"
-                                            value={formData.awardName}
-                                            onChange={handleChange}
-                                            placeholder="The Cole-den Globes"
-                                        />
-                                    </div>
-
-                                    <div className="form-group">
-                                        <label className="checkbox-label">
-                                            <input
-                                                type="checkbox"
-                                                name="brunch"
-                                                checked={formData.brunch}
-                                                onChange={handleChange}
-                                            />
-                                            <span>The Seancademy organizes a brunch the morning after the Seanscars to debrief and bid out-of-towners farewell. Check this box to be included in the headcount!</span>
-                                        </label>
-                                    </div>
+                                    )}
 
                                     <button type="submit" className="btn btn-primary btn-submit" disabled={loading}>
                                         <span>{loading ? 'SUBMITTING...' : 'SUBMIT'}</span>

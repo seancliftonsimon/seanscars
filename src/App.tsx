@@ -14,12 +14,13 @@ import AdminDashboard from './pages/Admin/Dashboard';
 import Presentation from './pages/Admin/Presentation';
 import BackstageTimer from './pages/BackstageTimer';
 import { isPlannerPath, plannerPageTitle } from './planner/routes';
+import { currentSharemony as show } from './data/currentSharemony';
 import './index.css';
 
 // The planner is private and loaded on demand so public pages don't download it.
 const PlannerApp = lazy(() => import('./planner/PlannerApp'));
 
-const BASE_TITLE = 'The 2026 Award Sharemony';
+const BASE_TITLE = 'Award Sharemony';
 
 const DEFAULT_ADMIN_SLUG = 'results-HOST2026';
 const configuredAdminSlug = import.meta.env.VITE_ADMIN_SLUG?.trim();
@@ -27,9 +28,9 @@ const adminSlug = configuredAdminSlug || DEFAULT_ADMIN_SLUG;
 const adminRoutePath = `/${adminSlug.replace(/^\/+/, '')}`;
 
 function getPageTitle(pathname: string): string {
-  if (pathname === '/') return `Home | ${BASE_TITLE}`;
-  if (pathname === '/rsvp') return `RSVP | ${BASE_TITLE}`;
-  if (pathname === '/info') return `Event Info | ${BASE_TITLE}`;
+  if (pathname === '/') return `Home | ${show.title}`;
+  if (pathname === '/rsvp') return `RSVP | ${show.title}`;
+  if (pathname === '/info') return `Event Info | ${show.title}`;
   if (pathname === '/history') return `History | ${BASE_TITLE}`;
   if (pathname === '/hall-of-fame') return `Hall of Fame | ${BASE_TITLE}`;
   if (pathname === '/media') return `Past Songs | ${BASE_TITLE}`;
