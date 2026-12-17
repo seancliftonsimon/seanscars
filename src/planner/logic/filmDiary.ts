@@ -9,7 +9,6 @@ export function filmTitleKey(title: string) {
     .replace(/['’]/g, '').replace(/[^\p{Letter}\p{Number}]+/gu, ' ').trim();
   return alias.get(key) ?? key;
 }
-export const diaryKey = (season: string) => `seanscars:letterboxd:v1:${season}`;
 
 export function parseFilmDiary(text: string): DiaryFilm[] {
   const value: unknown = JSON.parse(text);
@@ -25,13 +24,6 @@ export function parseFilmDiary(text: string): DiaryFilm[] {
         !Array.isArray(reviews) || !reviews.every((review: unknown) => typeof review === 'string')) throw Error('Invalid film entry.');
     return { title: title.trim(), year, rating, watched, reviews };
   });
-}
-
-export function loadFilmDiary(season: string): DiaryFilm[] {
-  try {
-    const raw = localStorage.getItem(diaryKey(season));
-    return raw ? parseFilmDiary(raw) : [];
-  } catch { return []; }
 }
 
 export function mergeFilmDiary(films: WithId<Film>[], diary: DiaryFilm[], releaseYear: number): PoolFilm[] {

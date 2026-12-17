@@ -1,4 +1,7 @@
-import { useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
+import { doc } from 'firebase/firestore';
+import { db } from '../../../services/firebase';
+import { useDoc } from '../../hooks/useDoc';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Check, Eye, Film as FilmIcon, Lightbulb, Plus, Trash2, Trophy, Vote, Wand2 } from 'lucide-react';
 import { createRecord, deleteRecord, seasonCol, seasonSubDoc, updateRecord } from '../../firestore';
@@ -14,7 +17,7 @@ import { IDEA_TAG_LABEL, IDEA_TAGS, REACTION_LABEL, REACTIONS } from '../../logi
 import { nextOrder } from '../../logic/records';
 import { defaultSteps } from '../../logic/steps';
 import { useScrollTo } from '../prep/useScrollTo';
-import { compareFilms, diaryKey, loadFilmDiary, mergeFilmDiary, parseFilmDiary, type FilmSort, type PoolFilm } from '../../logic/filmDiary';
+import { compareFilms, mergeFilmDiary, parseFilmDiary, type FilmSort, type PoolFilm } from '../../logic/filmDiary';
 import type { Film, Idea, IdeaTag, PieceKind, WithId } from '../../types';
 import '../prep/prep.css';
 import './ideas.css';
@@ -156,7 +159,7 @@ function IdeasView({ highlight }: { highlight: string | null }) {
 
 type FilmFilter = 'all' | 'unseen' | 'liked' | 'ballot' | 'used';
 
-function FilmsView({ highlight, films, importDiary }: { highlight: string | null; films: PoolFilm[]; importDiary: (e: ChangeEvent<HTMLInputElement>) => void }) {
+function FilmsView({ highlight, films }: { highlight: string | null; films: PoolFilm[] }) {
   const { season, data } = usePlanner();
   const update = useUndoableUpdate();
   const write = useSafeWrite();
@@ -209,9 +212,7 @@ function FilmsView({ highlight, films, importDiary }: { highlight: string | null
           <option value="rating">Star rating (highest first)</option>
           <option value="watched">When seen (newest first)</option>
         </select></label>
-        <label>Import private film diary <input type="file" accept=".json,application/json" onChange={importDiary} /></label>
       </div>
-      <p className="pl-small pl-faint">Diary ratings, dates and reviews stay in this browser. Imported films are not added to the ballot.</p>
       <div className="pl-filters" role="group" aria-label="Show">
         {(Object.keys(labels) as FilmFilter[]).map((k) => (
           <button key={k} type="button" className="pl-filter" aria-pressed={filter === k} onClick={() => setFilter(k)}>
@@ -249,7 +250,7 @@ function FilmsView({ highlight, films, importDiary }: { highlight: string | null
                       </details>}
                     </div>}
                   </div>
-                  {f.local ? <div className="pl-list-actions"><button type="button" className="pl-btn pl-btn-sm" title="Only the title is copied; your diary stays in this browser" onClick={() =>
+                  {f.local ? <div className="pl-list-actions"><button type="button" className="pl-btn pl-btn-sm" title="Copy this title to the shared film pool" onClick={() =>
                     void write(() => createRecord(seasonCol(sid, 'films'), { title: f.title, seen: false, eligible: true, onBallot: false }), `Added ${f.title} to the shared pool`)
                   }>Add title to shared pool</button></div> : <div className="pl-list-actions">
                     <button type="button" className="pl-toggle" aria-pressed={f.seen} disabled={!!f.diary} onClick={() => patch(f, { seen: !f.seen }, f.seen ? 'not seen' : 'seen')}>
@@ -297,23 +298,13 @@ export default function IdeasScreen() {
 
 function LoadedIdeasScreen({ sid, view, ideaId, filmId }: { sid: string; view: View; ideaId: string | null; filmId: string | null }) {
   const { data } = usePlanner();
-  const toast = useToast();
-  const [diary, setDiary] = useState(() => loadFilmDiary(sid));
+  const { data: imported, error } = useDoc(view === 'films' ? doc(db, 'seasons', sid, 'filmImports', 'letterboxd') : null);
+  const payload: unknown = imported?.payload;
+  const diary = useMemo(() => {
+    try { return typeof payload === 'string' ? parseFilmDiary(payload) : []; }
+    catch { return []; }
+  }, [payload]);
   const films = useMemo(() => mergeFilmDiary(data.films, diary, Number(sid) - 1), [data.films, diary, sid]);
-  async function importDiary(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.currentTarget.files?.[0];
-    e.currentTarget.value = '';
-    if (!file) return;
-    try {
-      if (file.size > 4_000_000) throw Error('Film diary file is too large.');
-      const next = parseFilmDiary(await file.text());
-      localStorage.setItem(diaryKey(sid), JSON.stringify({ version: 1, films: next }));
-      setDiary(next);
-      toast({ message: `Imported ${next.length} diary films to this browser` });
-    } catch (err) {
-      toast({ message: `Couldn’t import: ${errorMessage(err)}`, tone: 'danger' });
-    }
-  }
   const fresh = data.ideas.filter((i) => !i.promotedTo).length;
   const seen = films.filter((f) => f.seen).length;
 
@@ -332,7 +323,7 @@ function LoadedIdeasScreen({ sid, view, ideaId, filmId }: { sid: string; view: V
           { id: 'films', label: 'Film pool', count: films.length },
         ]}
       />
-      {view === 'ideas' ? <IdeasView highlight={ideaId} /> : <FilmsView highlight={filmId} films={films} importDiary={importDiary} />}
+      {view === 'ideas' ? <IdeasView highlight={ideaId} /> : <>{error && <p role="status" className="pl-muted">Couldn’t load Letterboxd ratings and reviews.</p>}<FilmsView highlight={filmId} films={films} /></>}
     </div>
   );
 }

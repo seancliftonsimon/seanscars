@@ -4,6 +4,5 @@
 .pl-root .pl-film-row .pl-list-meta a { display: inline-flex; gap: 0.2rem; align-items: center; }
 
 .pl-film-tools label { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
-.pl-film-tools input[type="file"] { max-width: min(100%, 17rem); }
 .pl-film-diary { display: grid; gap: .35rem; margin-top: .35rem; }
 .pl-film-review { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 66ch; margin: .5rem 0 0; }
