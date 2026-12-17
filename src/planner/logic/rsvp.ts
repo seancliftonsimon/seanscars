@@ -119,3 +119,17 @@ export function sortRsvpsNewestFirst<T extends { createdAt: { toMillis(): number
   const ms = (x: T) => (x.createdAt ? x.createdAt.toMillis() : now);
   return [...rsvps].sort((a, b) => ms(b) - ms(a));
 }
+
+/**
+ * The inbox for one season: unprocessed replies hinted for that season (or with
+ * no hint), newest first, so a reply can't be filed under the wrong season.
+ */
+export function seasonInbox<
+  T extends { processed?: boolean; seasonHint?: string | number; createdAt: { toMillis(): number } | null },
+>(rsvps: T[], seasonId: string | null): T[] {
+  return sortRsvpsNewestFirst(
+    rsvps.filter(
+      (r) => !r.processed && (r.seasonHint === undefined || r.seasonHint === '' || String(r.seasonHint) === seasonId),
+    ),
+  );
+}

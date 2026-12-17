@@ -27,6 +27,21 @@ service cloud.firestore {
         && (!('seasonHint' in d) || d.seasonHint is int || shortString(d, 'seasonHint'));
     }
 
+    // A guest sending the same reply again (a retry after a lost confirmation):
+    // the same document id, every field unchanged except the new timestamp.
+    // A reply the planner has filed has extra fields, so it can't be overwritten.
+    function isRsvpResend() {
+      return isValidRsvp(request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['createdAt']);
+    }
+
+    // Signed in with Firebase Auth and listed at organizers/{uid}
+    // (added by hand in the Firebase console). The planner passcode is not enough.
+    function isOrganizer() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/organizers/$(request.auth.uid));
+    }
+
     // ---------- Existing public site (unchanged) ----------
 
     match /ballots/{ballotId} {
@@ -58,11 +73,18 @@ service cloud.firestore {
       allow read, write: if true;
     }
 
-    // RSVPs: the public form may only create well-formed submissions;
-    // the planner reads and processes them.
+    // RSVPs: anyone may create a well-formed reply (and re-send it unchanged);
+    // only signed-in organizers may read, file or delete replies.
     match /rsvps/{rsvpId} {
       allow create: if isValidRsvp(request.resource.data);
-      allow read, update, delete: if true;
+      allow update: if isOrganizer() || isRsvpResend();
+      allow read, delete: if isOrganizer();
+    }
+
+    // Organizers: each may check their own entry; nobody writes from the app.
+    match /organizers/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow list, write: if false;
     }
 
     // ---------- Everything else ----------

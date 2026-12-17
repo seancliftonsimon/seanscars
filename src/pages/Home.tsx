@@ -35,7 +35,7 @@ const Home = () => {
 						</div>
 						<div className="detail-item">
 							<Clock size={20} />
-							<span>{show.time}</span>
+							<span>{show.schedule}</span>
 						</div>
 					</div>
 

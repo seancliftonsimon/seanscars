@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Coffee, Inbox, Mic, PartyPopper } from 'lucide-react';
+import { Coffee, Inbox, LockKeyhole, Mic, PartyPopper } from 'lucide-react';
 import type { Timestamp } from 'firebase/firestore';
 import { createRecord, deleteRecord, peopleCol, personDoc, rsvpDoc, seasonCol, seasonSubDoc, updateRecord } from '../../firestore';
 import { usePlanner } from '../../hooks/plannerContext';
@@ -170,8 +170,46 @@ function ReplyCard({ rsvp, onOpenPerson }: { rsvp: WithId<Rsvp>; onOpenPerson: (
   );
 }
 
+/** Replies need an organizer sign-in on top of the passcode. */
+function OrganizerGate() {
+  const { organizer } = usePlanner();
+  if (organizer.status === 'checking') return <Skeleton rows={2} label="Checking organizer sign-in" />;
+  if (organizer.status === 'signed-out') {
+    return (
+      <EmptyState
+        icon={LockKeyhole}
+        title="Sign in to read RSVPs"
+        action={
+          <button type="button" className="pl-btn pl-btn-primary" onClick={() => void organizer.signIn()}>
+            Sign in with Google
+          </button>
+        }
+      >
+        Replies are only readable by organizers who are signed in. The passcode alone doesn’t open them.
+        {organizer.error && <p className="pl-error">{organizer.error}</p>}
+      </EmptyState>
+    );
+  }
+  return (
+    <EmptyState
+      icon={LockKeyhole}
+      title="This account isn’t an organizer yet"
+      action={
+        <button type="button" className="pl-btn" onClick={() => void organizer.signOutOrganizer()}>
+          Sign out
+        </button>
+      }
+    >
+      Signed in as {organizer.email ?? 'an account with no email'}. To read RSVPs with it, add a document at{' '}
+      <code>organizers/{organizer.uid}</code> in the Firebase console (Firestore), then reload.
+      {organizer.error && <p className="pl-error">Check failed: {organizer.error}</p>}
+    </EmptyState>
+  );
+}
+
 export default function Replies({ onOpenPerson }: { onOpenPerson: (id: string) => void }) {
-  const { inbox, inboxLoading } = usePlanner();
+  const { inbox, inboxLoading, organizer } = usePlanner();
+  if (organizer.status !== 'organizer') return <OrganizerGate />;
   if (inboxLoading) return <Skeleton rows={3} label="Loading RSVPs" />;
   if (inbox.length === 0) {
     return (

@@ -16,7 +16,9 @@ printf '%s' 'new-passcode' | shasum -a 256
 
 Replace the `PASSCODE_SHA256` constant with the result (the hex string only). Everyone must enter the new passcode afterward.
 
-The gate only hides the UI. The planner collections are open in `firestore.rules`, the same trade-off as ballots, so anyone who calls Firestore directly can read and write them. Don't store anything secret in the planner. There is no sign-in and no per-user access list; `updatedBy` is just `'planner'`.
+The gate only hides the UI. The planner collections are open in `firestore.rules`, the same trade-off as ballots, so anyone who calls Firestore directly can read and write them. Don't store anything secret in the planner. `updatedBy` is just `'planner'`.
+
+RSVPs are the exception. Reading and filing replies needs a Google sign-in (Firebase Auth) on top of the passcode, by an account listed at `organizers/{uid}`. The Replies view offers the sign-in and, for an account that isn't listed, shows its uid. To add an organizer: Firebase console, Firestore, start collection `organizers`, document id = that uid, any one field (for example `note: "Sean"`). Nobody can add or list organizers from the app. Don't put organizer emails or uids in tracked files.
 
 ## Routes
 
@@ -62,7 +64,8 @@ All record types are in `src/planner/types.ts`, which is the source of truth. Pa
 - Awards carry the fields the show graphics share (`docs/show-graphics-contract.md`): `variant` (`standard` if missing, `film-only`, `honoree`), `shortName`, `slug` (the Show ID, set once on first save) and `winnerContenderIds` (zero or more, so ties and winners who weren't nominated are fine). Contenders add `personName`, `film`, `caption` and `slug`; `label` is written on save as `personName — film`. The pure helpers are in `logic/showGraphics.ts`.
 - Invitations may carry `plusOneNames` (optional, in seat order, at most `plusOnes` long). The Seats view uses them to label plus-one seats, and to flag a past guest who already holds a seat as someone's plus-one.
 - `people/{personId}`: shared across seasons. Invitations are keyed by person id.
-- `rsvps/{id}`: public form submissions, with planner-only `processed` and `matchedPersonId`.
+- `rsvps/{id}`: public form submissions, with planner-only `processed` and `matchedPersonId`. Readable only by organizers.
+- `organizers/{uid}`: one document per organizer, added by hand in the console.
 - `showConfigs/{timerDocId}`: the Backstage Timer's document. Owned by the timer; the planner writes it only through Publish.
 
 Times of day are `'HH:MM'`, durations are whole seconds (`...Sec` fields), dates are `'YYYY-MM-DD'`.
@@ -76,7 +79,9 @@ Times of day are `'HH:MM'`, durations are whole seconds (`...Sec` fields), dates
 
 ## RSVPs
 
-The public form (`src/pages/RSVP.tsx`) still sends the Formspree email, which stays the source of truth. It also adds a document to the `rsvps` collection. That write is best-effort and failures are only logged.
+The public form (`src/pages/RSVP.tsx`, write logic in `src/services/rsvpSubmit.ts`) writes one document to `rsvps` and is the only record (Formspree is gone). It shows success only after Firestore confirms the write; on failure the answers stay in the form. The document id is chosen in the browser and reused for the same answers in the same tab (kept in sessionStorage), so a retry or a second press overwrites one document instead of adding another; the rules let a signed-out guest re-send a reply only if nothing but `createdAt` changes. Each reply carries `seasonHint` (`'2027'`) so it lands in that season's inbox.
+
+Event facts shown on Home, Event Info and RSVP come from `src/data/currentSharemony.ts`.
 
 Process them in Guests, Replies (`/plan/guests?view=replies`); the nav shows a count from anywhere. Each RSVP shows a suggested person match (by email, name or alias). Apply does the following:
 
@@ -94,6 +99,8 @@ Ignore marks it processed without changing anything else.
 1. Copy the whole file.
 2. Firebase console, Firestore, Rules, paste over the existing rules, Publish.
 3. Check that the timer syncs (`/#/timer`) and that a vote submits.
+
+`npm run test:rules` runs `tests/rules/` against the Firestore emulator (needs Java and the `firebase-tools` dev dependency; project id `demo-seanscars`, so it never touches the real project). For the 2027 RSVP switch-over, follow `docs/rsvp-2027-rollout.md`.
 
 The public RSVP form can only create well-formed `rsvps` documents. Everything else in the planner is open (see Access).
 
@@ -136,12 +143,13 @@ Before the show, point the live timer at the new season:
 ```sh
 npm run dev       # local server, port 5173 (real Firebase project: careful)
 npm run dev:fake  # same app on an in-memory fake with invented data
+npm run test:rules  # firestore.rules against the emulator
 npm test        # Vitest
 npm run lint
 npm run build   # tsc -b && vite build
 ```
 
-- `npm run dev:fake` swaps Firebase for `src/planner/dev/fakeFirestore.ts` (Vite `--mode fake`), so nothing reaches the real project. Pick a phase with `?scenario=` before the `#`: `empty`, `fresh`, `lists`, `invites` (default), `production`, `showweek`, `after`, e.g. `http://localhost:5173/?scenario=lists#/plan`. Edits persist for the tab; add `?reset` to start over. Seed data in `src/planner/dev/seed.ts` is invented; keep it that way. The passcode gate still applies.
+- `npm run dev:fake` swaps Firebase for `src/planner/dev/fakeFirestore.ts` (Vite `--mode fake`), so nothing reaches the real project. Pick a phase with `?scenario=` before the `#`: `empty`, `fresh`, `lists`, `invites` (default), `production`, `showweek`, `after`, e.g. `http://localhost:5173/?scenario=lists#/plan`. Edits persist for the tab; add `?reset` to start over. Seed data in `src/planner/dev/seed.ts` is invented; keep it that way. The passcode gate still applies. Fake auth starts signed in as an invented organizer (`?signedIn=no` starts signed out, `?organizer=no` makes it a non-organizer). For the RSVP form, `?rsvpFail=2` fails the first two writes as if offline and `?rsvpDelay=20000` holds each write 20 seconds before confirming.
 - Pushing to `main` deploys the whole site to GitHub Pages (`.github/workflows/deploy.yml`). Work on a branch and merge deliberately.
 - Planner styles live in `src/planner/planner.css`; every class starts with `pl-`.
 - Pure logic goes in `src/planner/logic/` with a `*.test.ts` beside it. Tests use invented data only.

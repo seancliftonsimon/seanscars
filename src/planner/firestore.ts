@@ -16,7 +16,7 @@ import {
   type SnapshotOptions,
   type WithFieldValue,
 } from 'firebase/firestore';
-import { auth, db } from '../services/firebase';
+import { db } from '../services/firebase';
 import { omitId, prepareUpdate, stripUndefined } from './logic/records';
 import type {
   Person,
@@ -103,9 +103,17 @@ export const showConfigDoc = (timerDocId: string) =>
 /** Record fields a caller supplies: everything except the id and metadata. */
 export type RecordInput<M> = Omit<M, 'id' | keyof RecordMeta>;
 
+/**
+ * Who to record in `updatedBy`. Always 'planner': most planner collections are
+ * publicly readable (see firestore.rules), so an organizer's sign-in email
+ * must not be copied into them.
+ */
 export function currentEmail(): string {
-  return auth.currentUser?.email ?? 'planner';
+  return 'planner';
 }
+
+/** `organizers/{uid}`: exists for each Firebase Auth user allowed to read RSVPs. Added by hand in the console. */
+export const organizerDoc = (uid: string) => doc(db, 'organizers', uid);
 
 /**
  * Creates a record with `createdAt`, `updatedAt` and `updatedBy`.

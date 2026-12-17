@@ -25,13 +25,24 @@ const Info = () => {
                         </div>
                         <div className="info-content">
                             <h2>Schedule</h2>
+                            <p>
+                                <strong>{show.day}</strong> at {show.venue}
+                                <br />
+                                <span className="venue-address">{show.address}</span>
+                            </p>
                             <div className="timeline">
                                 <div className="timeline-item">
                                     <Clock size={20} />
                                     <div>
-                                        <strong>{show.day} · {show.time}</strong>
-                                        <span>{show.venue}</span>
-                                        <span className="venue-address">{show.address}</span>
+                                        <strong>{show.doors} · Doors open</strong>
+                                        <span>Social hour</span>
+                                    </div>
+                                </div>
+                                <div className="timeline-item">
+                                    <Clock size={20} />
+                                    <div>
+                                        <strong>{show.start} · The awards start promptly</strong>
+                                        <span>{show.runsUntil}</span>
                                     </div>
                                 </div>
                             </div>

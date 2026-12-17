@@ -270,3 +270,30 @@
         padding: var(--spacing-md) 0;
     }
 }
+/* Arrival times, shown above the answer so guests read them first. */
+.rsvp-timing {
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.25rem;
+    border-left: 3px solid var(--color-gold);
+    background: rgba(212, 175, 55, 0.08);
+    color: var(--color-cream);
+}
+
+.rsvp-timing p {
+    margin: 0;
+}
+
+.rsvp-timing p + p {
+    margin-top: 0.25rem;
+}
+
+.rsvp-fields {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+.rsvp-fields:disabled {
+    opacity: 0.7;
+}
