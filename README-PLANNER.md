@@ -100,7 +100,7 @@ Ignore marks it processed without changing anything else.
 2. Firebase console, Firestore, Rules, paste over the existing rules, Publish.
 3. Check that the timer syncs (`/#/timer`) and that a vote submits.
 
-`npm run test:rules` runs `tests/rules/` against the Firestore emulator (needs Java and the `firebase-tools` dev dependency; project id `demo-seanscars`, so it never touches the real project). For the 2027 RSVP switch-over, follow `docs/rsvp-2027-rollout.md`.
+`npm run test:rules` runs `tests/rules/` against the Firestore emulator (needs Java 21 or newer, which `firebase-tools` 15 still accepts; project id `demo-seanscars`, so it never touches the real project). For the 2027 RSVP switch-over, follow `docs/rsvp-2027-rollout.md`.
 
 The public RSVP form can only create well-formed `rsvps` documents. Everything else in the planner is open (see Access).
 
