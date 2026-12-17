@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Check, Eye, Film as FilmIcon, Lightbulb, Plus, Trash2, Trophy, Vote, Wand2 } from 'lucide-react';
 import { createRecord, deleteRecord, seasonCol, seasonSubDoc, updateRecord } from '../../firestore';
@@ -14,6 +14,7 @@ import { IDEA_TAG_LABEL, IDEA_TAGS, REACTION_LABEL, REACTIONS } from '../../logi
 import { nextOrder } from '../../logic/records';
 import { defaultSteps } from '../../logic/steps';
 import { useScrollTo } from '../prep/useScrollTo';
+import { compareFilms, diaryKey, loadFilmDiary, mergeFilmDiary, parseFilmDiary, type FilmSort, type PoolFilm } from '../../logic/filmDiary';
 import type { Film, Idea, IdeaTag, PieceKind, WithId } from '../../types';
 import '../prep/prep.css';
 import './ideas.css';
@@ -155,12 +156,13 @@ function IdeasView({ highlight }: { highlight: string | null }) {
 
 type FilmFilter = 'all' | 'unseen' | 'liked' | 'ballot' | 'used';
 
-function FilmsView({ highlight }: { highlight: string | null }) {
+function FilmsView({ highlight, films, importDiary }: { highlight: string | null; films: PoolFilm[]; importDiary: (e: ChangeEvent<HTMLInputElement>) => void }) {
   const { season, data } = usePlanner();
   const update = useUndoableUpdate();
   const write = useSafeWrite();
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<FilmFilter>('all');
+  const [sort, setSort] = useState<FilmSort>('title');
   const usedIn = useMemo(() => {
     const map = new Map<string, { id: string; name: string }[]>();
     for (const a of data.awards) {
@@ -184,8 +186,8 @@ function FilmsView({ highlight }: { highlight: string | null }) {
   };
   const labels: Record<FilmFilter, string> = { all: 'All', unseen: 'Not seen yet', liked: 'Loved or liked', ballot: 'On the ballot', used: 'Used in awards' };
   const needle = q.trim().toLowerCase();
-  const visible = data.films.filter((f) => tests[filter](f) && (!needle || f.title.toLowerCase().includes(needle)));
-  const exact = data.films.some((f) => f.title.trim().toLowerCase() === needle);
+  const visible = films.filter((f) => tests[filter](f) && (!needle || f.title.toLowerCase().includes(needle))).sort((a, b) => compareFilms(a, b, sort));
+  const exact = films.some((f) => f.title.trim().toLowerCase() === needle);
   const patch = (f: WithId<Film>, fields: Partial<Film>, msg: string) => void update(seasonSubDoc(sid, 'films', f.id), f, fields, `${f.title}: ${msg}`);
 
   async function addFilm(e: FormEvent) {
@@ -201,14 +203,23 @@ function FilmsView({ highlight }: { highlight: string | null }) {
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find or add a film…" aria-label="Find or add a film" />
         {needle && !exact && <button type="submit" className="pl-btn pl-btn-primary"><Plus size={16} aria-hidden /> Add “{q.trim()}”</button>}
       </form>
+      <div className="pl-toolbar pl-film-tools">
+        <label>Sort by <select value={sort} onChange={(e) => setSort(e.target.value as FilmSort)}>
+          <option value="title">Title</option>
+          <option value="rating">Star rating (highest first)</option>
+          <option value="watched">When seen (newest first)</option>
+        </select></label>
+        <label>Import private film diary <input type="file" accept=".json,application/json" onChange={importDiary} /></label>
+      </div>
+      <p className="pl-small pl-faint">Diary ratings, dates and reviews stay in this browser. Imported films are not added to the ballot.</p>
       <div className="pl-filters" role="group" aria-label="Show">
         {(Object.keys(labels) as FilmFilter[]).map((k) => (
           <button key={k} type="button" className="pl-filter" aria-pressed={filter === k} onClick={() => setFilter(k)}>
-            {labels[k]} <span className="pl-count">{data.films.filter(tests[k]).length}</span>
+            {labels[k]} <span className="pl-count">{films.filter(tests[k]).length}</span>
           </button>
         ))}
       </div>
-      {data.films.length === 0 ? (
+      {films.length === 0 ? (
         <EmptyState icon={FilmIcon} title="The film pool is empty">Add films as you watch them, or import a list from the Import page.</EmptyState>
       ) : visible.length === 0 ? (
         <p className="pl-muted">No films match.</p>
@@ -221,15 +232,27 @@ function FilmsView({ highlight }: { highlight: string | null }) {
                 <div className="pl-list-row pl-film-row">
                   <div className="pl-list-main">
                     <span className="pl-list-title">
-                      <InlineText value={f.title} label="Title" allowEmpty={false} onSave={(t) => patch(f, { title: t }, 'renamed')} />
+                      {f.local ? f.title : <InlineText value={f.title} label="Title" allowEmpty={false} onSave={(t) => patch(f, { title: t }, 'renamed')} />}
                     </span>
                     <span className="pl-list-meta">
                       {uses.map((u) => <Link key={u.id} to={`/plan/make?view=awards&award=${u.id}`}><Trophy size={12} aria-hidden /> {u.name}</Link>)}
-                      <InlineText value={f.ideas ?? ''} label="Ideas for this film" placeholder="Add an idea for it" onSave={(t) => patch(f, { ideas: t || undefined }, 'ideas saved')} />
+                      {!f.local && <InlineText value={f.ideas ?? ''} label="Ideas for this film" placeholder="Add an idea for it" onSave={(t) => patch(f, { ideas: t || undefined }, 'ideas saved')} />}
                     </span>
+                    {f.diary && <div className="pl-film-diary">
+                      <div className="pl-list-meta">
+                        {f.diary.rating !== undefined && <Chip tone="accent">★ {f.diary.rating.toFixed(1)} / 5</Chip>}
+                        {f.diary.watched && <time dateTime={f.diary.watched}>Seen {new Date(f.diary.watched + 'T12:00:00').toLocaleDateString(undefined, { dateStyle: 'medium' })}</time>}
+                      </div>
+                      {f.diary.reviews.length > 0 && <details className="pl-details">
+                        <summary>{f.diary.reviews.length === 1 ? 'Review' : `Reviews (${f.diary.reviews.length})`}</summary>
+                        {f.diary.reviews.map((review, i) => <p key={i} className="pl-film-review">{review}</p>)}
+                      </details>}
+                    </div>}
                   </div>
-                  <div className="pl-list-actions">
-                    <button type="button" className="pl-toggle" aria-pressed={f.seen} onClick={() => patch(f, { seen: !f.seen }, f.seen ? 'not seen' : 'seen')}>
+                  {f.local ? <div className="pl-list-actions"><button type="button" className="pl-btn pl-btn-sm" title="Only the title is copied; your diary stays in this browser" onClick={() =>
+                    void write(() => createRecord(seasonCol(sid, 'films'), { title: f.title, seen: false, eligible: true, onBallot: false }), `Added ${f.title} to the shared pool`)
+                  }>Add title to shared pool</button></div> : <div className="pl-list-actions">
+                    <button type="button" className="pl-toggle" aria-pressed={f.seen} disabled={!!f.diary} onClick={() => patch(f, { seen: !f.seen }, f.seen ? 'not seen' : 'seen')}>
                       <Eye size={12} aria-hidden /> Seen
                     </button>
                     <span className="pl-seg-ctl" role="group" aria-label={`Reaction to ${f.title}`}>
@@ -245,7 +268,7 @@ function FilmsView({ highlight }: { highlight: string | null }) {
                     <button type="button" className="pl-toggle" aria-pressed={f.onBallot} onClick={() => patch(f, { onBallot: !f.onBallot }, f.onBallot ? 'off the ballot' : 'on the ballot')}>
                       <Vote size={12} aria-hidden /> Ballot
                     </button>
-                  </div>
+                  </div>}
                 </div>
               </li>
             );
@@ -269,14 +292,36 @@ export default function IdeasScreen() {
     return <EmptyState icon={Lightbulb} title="No season yet" action={<Link to="/plan/season" className="pl-btn pl-btn-primary">Create a season</Link>}>Ideas and films belong to a season.</EmptyState>;
   }
   if (data.loading) return <div className="pl-page"><Skeleton rows={2} label="Loading" /><Skeleton rows={6} /></div>;
+  return <LoadedIdeasScreen key={season.id} sid={season.id} view={view} ideaId={ideaId} filmId={filmId} />;
+}
+
+function LoadedIdeasScreen({ sid, view, ideaId, filmId }: { sid: string; view: View; ideaId: string | null; filmId: string | null }) {
+  const { data } = usePlanner();
+  const toast = useToast();
+  const [diary, setDiary] = useState(() => loadFilmDiary(sid));
+  const films = useMemo(() => mergeFilmDiary(data.films, diary, Number(sid) - 1), [data.films, diary, sid]);
+  async function importDiary(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.currentTarget.files?.[0];
+    e.currentTarget.value = '';
+    if (!file) return;
+    try {
+      if (file.size > 4_000_000) throw Error('Film diary file is too large.');
+      const next = parseFilmDiary(await file.text());
+      localStorage.setItem(diaryKey(sid), JSON.stringify({ version: 1, films: next }));
+      setDiary(next);
+      toast({ message: `Imported ${next.length} diary films to this browser` });
+    } catch (err) {
+      toast({ message: `Couldn’t import: ${errorMessage(err)}`, tone: 'danger' });
+    }
+  }
   const fresh = data.ideas.filter((i) => !i.promotedTo).length;
-  const seen = data.films.filter((f) => f.seen).length;
+  const seen = films.filter((f) => f.seen).length;
 
   return (
     <div className="pl-page">
       <PageHeader
         title="Ideas"
-        answer={view === 'ideas' ? (fresh ? `${fresh} ideas waiting to become something.` : 'Inbox zero.') : `${data.films.length} films in the pool, ${seen} seen, ${data.films.filter((f) => f.onBallot).length} on the ballot.`}
+        answer={view === 'ideas' ? (fresh ? `${fresh} ideas waiting to become something.` : 'Inbox zero.') : `${films.length} films in the pool, ${seen} seen, ${data.films.filter((f) => f.onBallot).length} on the ballot.`}
       />
       <ViewTabs<View>
         label="Ideas views"
@@ -284,10 +329,10 @@ export default function IdeasScreen() {
         defaultView="ideas"
         views={[
           { id: 'ideas', label: 'Ideas inbox', count: fresh },
-          { id: 'films', label: 'Film pool', count: data.films.length },
+          { id: 'films', label: 'Film pool', count: films.length },
         ]}
       />
-      {view === 'ideas' ? <IdeasView highlight={ideaId} /> : <FilmsView highlight={filmId} />}
+      {view === 'ideas' ? <IdeasView highlight={ideaId} /> : <FilmsView highlight={filmId} films={films} importDiary={importDiary} />}
     </div>
   );
 }
