@@ -2,15 +2,17 @@ import { useCallback, useEffect, useState, type MouseEvent, type ReactNode } fro
 import { createPortal } from 'react-dom';
 import baseStyles from './OneNightHome.css?inline';
 
-type Page = 'home' | 'about' | 'rsvp';
+type Page = 'home' | 'about' | 'hall' | 'songs' | 'rsvp';
 
 const NAV: { page: Page; href: string; label: string }[] = [
   { page: 'home', href: '#/', label: 'Home' },
   { page: 'about', href: '#/info', label: 'About' },
+  { page: 'hall', href: '#/hall-of-fame', label: 'Hall of Fame' },
+  { page: 'songs', href: '#/media', label: 'Past songs' },
 ];
 
 /**
- * The One Night shell shared by Home, About and RSVP: a shadow root holding
+ * The One Night shell shared by every public 2027 page: a shadow root holding
  * OneNightHome.css (plus any page styles), the top bar and the footer. The top
  * bar overlays whatever teal hero the page starts with.
  */
@@ -55,7 +57,6 @@ export default function OneNightLayout({ page, styles = [], children }: {
             <button className="nav-toggle" type="button" aria-expanded={menuOpen} aria-controls="main-nav" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} onClick={() => setMenuOpen(!menuOpen)}><span></span><span></span><span></span></button>
             <nav id="main-nav" className={menuOpen ? 'primary open' : 'primary'} aria-label="Main">
               {NAV.map((n) => <a key={n.page} href={n.href} aria-current={n.page === page ? 'page' : undefined}>{n.label}</a>)}
-              <a href="#/history">Past shows</a>
             </nav>
             <a className="nav-cta" href="#/rsvp" aria-current={page === 'rsvp' ? 'page' : undefined}>RSVP</a>
           </div>
@@ -65,9 +66,7 @@ export default function OneNightLayout({ page, styles = [], children }: {
           <div className="shell footer-inner">
             <div className="footer-badge">seansc<span className="brand-orb" aria-hidden="true"></span>rs</div>
             <div className="footer-links">
-              <a href="#/">Home</a>
-              <a href="#/info">About</a>
-              <a href="#/history">Past shows</a>
+              {NAV.map((n) => <a key={n.page} href={n.href}>{n.label}</a>)}
             </div>
             <p>© 2027 The Seanscars · Not affiliated with Theranos.</p>
           </div>

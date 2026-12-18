@@ -4,9 +4,8 @@ import Navbar from './components/Navbar';
 import OneNightHome from './pages/oneNight/OneNightHome';
 import OneNightRsvp from './pages/oneNight/OneNightRsvp';
 import OneNightAbout from './pages/oneNight/OneNightAbout';
-import History from './pages/History';
-import HallOfFame from './pages/HallOfFame';
-import Media from './pages/Media';
+import OneNightHallOfFame from './pages/oneNight/OneNightHallOfFame';
+import OneNightSongs from './pages/oneNight/OneNightSongs';
 import Videos from './pages/Videos';
 import NomineesGuide from './pages/NomineesGuide';
 import Vote from './pages/Vote/Vote';
@@ -30,9 +29,8 @@ function getPageTitle(pathname: string): string {
   if (pathname === '/') return 'Revolutionizing movies | The 2027 Seanscars';
   if (pathname === '/rsvp') return 'RSVP | The 2027 Seanscars';
   if (pathname === '/info') return 'About | The 2027 Seanscars';
-  if (pathname === '/history') return `History | ${BASE_TITLE}`;
-  if (pathname === '/hall-of-fame') return `Hall of Fame | ${BASE_TITLE}`;
-  if (pathname === '/media') return `Past Songs | ${BASE_TITLE}`;
+  if (pathname === '/hall-of-fame') return 'Hall of Fame | The Seanscars';
+  if (pathname === '/media') return 'Past songs | The Seanscars';
   if (pathname === '/videos') return '2026 Award Sharemony Videos';
   if (pathname === '/nominees') return `Adam Awards | ${BASE_TITLE}`;
   if (pathname === '/vote' || pathname === '/voting') return `Vote | ${BASE_TITLE}`;
@@ -60,15 +58,14 @@ function AppContent() {
   if (location.pathname === '/') return <OneNightHome />;
   if (location.pathname === '/rsvp') return <OneNightRsvp />;
   if (location.pathname === '/info') return <OneNightAbout />;
+  if (location.pathname === '/hall-of-fame') return <OneNightHallOfFame />;
+  if (location.pathname === '/media') return <OneNightSongs />;
 
   return (
     <div className="app">
       {!hideNavbar && <Navbar />}
       <main>
         <Routes>
-          <Route path="/history" element={<History />} />
-          <Route path="/hall-of-fame" element={<HallOfFame />} />
-          <Route path="/media" element={<Media />} />
           <Route path="/videos" element={<Videos />} />
           <Route path="/nominees" element={<NomineesGuide />} />
           <Route path="/vote" element={<Vote />} />

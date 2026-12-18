@@ -19,6 +19,7 @@
 /* ---------- Shared by Home, About and RSVP (OneNightLayout) ---------- */
 /* The top bar now sits before the hero and overlays it from the host. */
 .primary a[aria-current=page]{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:900px) and (min-width:651px){.primary{gap:clamp(14px,2.4vw,24px)}}
 /* Homepage hero, a little shorter so the headline sits closer to the nav. */
 @media(min-width:651px){.photo-hero--home.photo-hero--cutout{min-height:44vw;max-height:820px}}
 /* Short teal header for inner pages. */

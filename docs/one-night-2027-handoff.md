@@ -24,11 +24,15 @@ The dedicated layout and styles are isolated from the rest of the app.
   the headline; on phones it sits above the text and fades out. The earlier
   stand-in photo (`home.webp`) is removed.
 - **Shared shell:** `OneNightLayout.tsx` (shadow root, top bar with Home,
-  About, Past shows and RSVP, footer) wraps Home, About (`/info`,
-  `OneNightAbout.tsx`/`.css`) and RSVP. `EveningTimeline.tsx` is the
+  About, Hall of Fame, Past songs and RSVP, footer) wraps every public 2027
+  page: Home, About (`/info`, `OneNightAbout.tsx`/`.css`), Hall of Fame, Past
+  songs and RSVP. `EveningTimeline.tsx` is the
   6 p.m. → 7 p.m. → 10 p.m. → Sunday timeline used on Home and About. The old
   `src/pages/Info.tsx` is removed; its Sharemony and Seanscars copy now lives
-  on the About page. History is still the old app route.
+  on the About page. Hall of Fame (`/hall-of-fame`, `OneNightHallOfFame.tsx`)
+  and Past songs (`/media`, `OneNightSongs.tsx`) share `OneNightArchive.css`
+  and replace the old pages. The empty Past winners page (`/history`) is
+  removed for now.
   Preserve planner, guest data, votes and the current database configuration.
 - **Wording:** follow the printed invitation (Social Hour 6–7, Award Show
   7–10, "Flashy, fancy, fun", "Drinks and light bites will be available for
