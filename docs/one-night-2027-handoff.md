@@ -25,3 +25,33 @@ The dedicated layout and styles are isolated from the rest of the app.
   Do not put real RSVP data, addresses or unpublished photos in a public branch.
   Do not publish, merge to main, deploy Firestore rules or submit a live RSVP
   without Sean's approval.
+
+## RSVP (added on this branch)
+
+`/rsvp` is now a One Night page (`OneNightRsvp.tsx`, `OneNightRsvp.css`,
+`RsvpForm.tsx` in `src/pages/oneNight/`). It loads the homepage's
+`OneNightHome.css` in its own shadow root, so it shares the teal palette,
+Helvetica type and topbar/footer; the homepage files are unchanged and its
+RSVP buttons already point at `#/rsvp`.
+
+- **Save path:** one Firestore write to the existing `rsvps` collection
+  (`src/services/rsvpSubmit.ts`, from `origin/rsvp-2027-draft`). The thank-you
+  shows only after Firestore confirms; a retry or reload with the same answers
+  reuses one document id. Formspree is gone (old `src/pages/RSVP.tsx` removed).
+- **Record shape:** the fields the planner already reads, plus
+  `source: 'site'`, `seasonHint: '2027'`, `brunch: false`. No brunch or
+  social-hour question; one RSVP covers 6 p.m. doors and social hour and the
+  7 p.m. show.
+- **Event facts:** `src/data/currentSharemony.ts`, shared by the RSVP page and
+  `/info` (which now shows the 2027 schedule and venue).
+- **Not brought over from the draft:** the stage-2 `firestore.rules`
+  (organizer-only reads) and the planner's Google sign-in for Replies. Rules
+  and planner are unchanged here, and the form works under the current rules.
+  Under those rules `rsvps` is still readable by anyone with the project
+  config; tightening that is a separate, approved step (see the draft's
+  `docs/rsvp-2027-rollout.md`).
+- **Tests:** `npm test` (form on the fake Firestore: accept, tentative,
+  decline, slow confirm, failure then retry, resend, double press) and
+  `npm run test:rules` (the form's write against `firestore.rules` on the
+  emulator, project `demo-seanscars`; needs Java). Try failure paths by hand
+  with `npm run dev:fake` and `/?rsvpFail=1#/rsvp` or `/?rsvpDelay=20000#/rsvp`.

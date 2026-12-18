@@ -6,6 +6,10 @@
  * It implements only what the app imports. Data lives in memory and is
  * mirrored to sessionStorage so a reload keeps your edits; add `?reset` to
  * the URL (before the #) to start over, `?scenario=<name>` to pick a seed.
+ *
+ * To try the public RSVP form's failure paths: `?rsvpFail=2` makes the first
+ * two writes to `rsvps` fail as if offline, and `?rsvpDelay=20000` holds each
+ * `rsvps` write for 20 seconds before it is confirmed.
  */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { seedFor, type SeedDoc } from './seed';
@@ -97,6 +101,8 @@ function params(): URLSearchParams {
 const scenario = params().get('scenario') ?? 'invites';
 const storageKey = STORAGE_PREFIX + scenario;
 const latencyMs = Number(params().get('latency') ?? 60);
+let rsvpFailuresLeft = Number(params().get('rsvpFail') ?? 0);
+const rsvpDelayMs = Number(params().get('rsvpDelay') ?? 0);
 
 function load() {
   let saved: string | null = null;
@@ -347,7 +353,20 @@ function toData(ref: DocumentReference, data: any, merge = false): Data {
 
 const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 
+/** Simulated network trouble for the RSVP form (see the header comment). */
+async function rsvpNetwork(path: string) {
+  if (!path.startsWith('rsvps/')) return;
+  if (rsvpDelayMs > 0) await new Promise((r) => setTimeout(r, rsvpDelayMs));
+  if (rsvpFailuresLeft > 0) {
+    rsvpFailuresLeft -= 1;
+    const err = new Error('Fake: could not reach Firestore') as Error & { code: string };
+    err.code = 'unavailable';
+    throw err;
+  }
+}
+
 export async function setDoc(ref: DocumentReference, data: any, options?: { merge?: boolean }) {
+  await rsvpNetwork(ref.path);
   apply(ref.path, toData(ref, data, options?.merge), Boolean(options?.merge));
   notifyAll();
   await tick();
