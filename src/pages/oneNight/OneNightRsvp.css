@@ -2,8 +2,6 @@
    reuses the homepage's palette, type scale, .shell, .overline, .solid and
    .teal-link. */
 .photo-hero--rsvp{min-height:clamp(300px,26vw,460px)}
-.photo-hero--rsvp>.slot-image{object-position:69% 43%}
-.photo-hero--rsvp::before{background:linear-gradient(90deg,#14211e80 0%,#242b2955 50%,#16211c30),linear-gradient(0deg,#1b2b2450,transparent 40%)}
 .photo-hero--rsvp .hero-content{align-items:end;padding-bottom:clamp(32px,3.4vw,60px)}
 .photo-hero--rsvp .hero-message{padding-top:clamp(70px,6vw,110px);max-width:none}
 .photo-hero--rsvp .hero-message p{max-width:none;margin:0}

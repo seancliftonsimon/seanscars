@@ -1,9 +1,9 @@
 # 2027 Seanscars homepage: One Night
 
-The root route now uses the Dec. 16 One Night mockup: photographic hero,
+The root route now uses the Dec. 16 One Night mockup: hero,
 teal-and-white storefront, Helvetica typography, three-step section, event
-details, invitation and a tab-only optional hero crop preview. The photo is a
-stand-in. The original Home component is still in the tree for reference.
+details, invitation and a tab-only optional hero crop preview. The hero is
+Sean's transparent-background portrait (`hero-host.webp`) on deep teal. The original Home component is still in the tree for reference.
 The dedicated layout and styles are isolated from the rest of the app.
 
 - **Design reference:** https://seanscars-one-night.thetitularrole.chatgpt.site
@@ -11,8 +11,11 @@ The dedicated layout and styles are isolated from the rest of the app.
 - **Runtime:** `npm ci`, then `npm run dev:fake` so you can test without
   contacting the production Firebase project.
 - **Homepage files:** `src/pages/oneNight/OneNightHome.tsx`,
-  `OneNightHome.css`, and `home.webp` in the same directory. Replace the WebP
-  with Sean's chosen photo; adjust `object-position` at desktop and mobile.
+  `OneNightHome.css`, and `hero-host.webp` in the same directory. The
+  `.photo-hero--cutout` rules at the end of `OneNightHome.css` place the
+  portrait bottom-right and cap its width so the raised hand stays clear of
+  the headline; on phones it sits above the text and fades out. The earlier
+  stand-in photo (`home.webp`) is removed.
 - **Routes:** RSVP, Info and History point to existing app routes. This branch
   changes only the homepage and does not include the separate RSVP draft.
   Preserve planner, guest data, votes and the current database configuration.

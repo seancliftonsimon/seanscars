@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
-import heroImage from './home.webp';
 import homeStyles from './OneNightHome.css?inline';
 import rsvpStyles from './OneNightRsvp.css?inline';
 import RsvpForm from './RsvpForm';
@@ -8,7 +7,8 @@ import { currentSharemony as show } from '../../data/currentSharemony';
 
 /**
  * /rsvp in the One Night look: the homepage's styles (OneNightHome.css) in a
- * shadow root, plus OneNightRsvp.css for the form.
+ * shadow root, plus OneNightRsvp.css for the form. The header is the
+ * homepage's teal without the portrait.
  */
 export default function OneNightRsvp() {
   const [root, setRoot] = useState<ShadowRoot | null>(null);
@@ -41,8 +41,7 @@ export default function OneNightRsvp() {
       <style>{rsvpStyles}</style>
       <div onClick={followAnchor} onKeyDown={(event) => { if (event.key === 'Escape') setMenuOpen(false); }}>
         <a className="skip" href="#main">Skip to the form</a>
-        <div className="photo-hero photo-hero--rsvp">
-          <img className="slot-image" src={heroImage} alt="" decoding="async" width="1600" height="900" />
+        <div className="photo-hero photo-hero--rsvp photo-hero--cutout">
           <header className="topbar">
             <div className="shell topbar-content">
               <a className="brand" href="#/" aria-label="Seanscars home">seansc<span className="brand-orb" aria-hidden="true"></span>rs</a>

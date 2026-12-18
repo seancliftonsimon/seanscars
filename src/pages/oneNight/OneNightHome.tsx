@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { createPortal } from 'react-dom';
-import heroImage from './home.webp';
+import heroImage from './hero-host.webp';
 import styles from './OneNightHome.css?inline';
 
 export default function OneNightHome() {
@@ -37,7 +37,7 @@ export default function OneNightHome() {
       <style>{styles}</style>
       <div onClick={followAnchor} onKeyDown={(event) => { if (event.key === 'Escape') setMenuOpen(false); }}>
         <a className="skip" href="#main">Skip to content</a>
-        <div className="photo-hero photo-hero--home"><img className="slot-image" src={photo ?? heroImage} alt="A dinner-jacketed guest in a theater lounge." decoding="async" width="1600" height="900" />
+        <div className={photo ? "photo-hero photo-hero--home" : "photo-hero photo-hero--home photo-hero--cutout"}><img className="slot-image" src={photo ?? heroImage} alt={photo ? "Your photo preview." : "A man in a black turtleneck eyeing a tiny gold award statuette pinched between two fingers."} decoding="async" width="850" height="664" />
         <header className="topbar ">
         <div className="shell topbar-content">
         <a className="brand" href="#/" aria-label="Seanscars home">seansc<span className="brand-orb" aria-hidden="true"></span>rs</a><button className="nav-toggle" type="button" aria-expanded={menuOpen} aria-controls="main-nav" aria-label={menuOpen ? "Close navigation" : "Open navigation"} onClick={() => setMenuOpen(!menuOpen)}><span></span><span></span><span></span></button>
@@ -139,7 +139,7 @@ export default function OneNightHome() {
             event.currentTarget.value = '';
           }} />
         </label>
-        <div className="modal-actions"><button type="button" className="outline" onClick={() => setPhoto(null)}>Restore stand-in</button></div>
+        <div className="modal-actions"><button type="button" className="outline" onClick={() => setPhoto(null)}>Restore the current photo</button></div>
       </dialog>
       </div>
     </>, root)}
