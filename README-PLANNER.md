@@ -76,7 +76,7 @@ Times of day are `'HH:MM'`, durations are whole seconds (`...Sec` fields), dates
 
 ## RSVPs
 
-The public form (`src/pages/RSVP.tsx`) still sends the Formspree email, which stays the source of truth. It also adds a document to the `rsvps` collection. That write is best-effort and failures are only logged.
+The public form (`/rsvp`, `src/pages/oneNight/RsvpForm.tsx`) writes one document to the `rsvps` collection (`src/services/rsvpSubmit.ts`); there is no Formspree email any more. The guest sees the thank-you only after Firestore confirms, and re-sending the same answers reuses the same document. Replies carry `seasonHint: '2027'` and `brunch: false` (the 2027 form has no brunch question).
 
 Process them in Guests, Replies (`/plan/guests?view=replies`); the nav shows a count from anywhere. Each RSVP shows a suggested person match (by email, name or alias). Apply does the following:
 
