@@ -107,6 +107,9 @@ function ReplyCard({ rsvp, onOpenPerson }: { rsvp: WithId<Rsvp>; onOpenPerson: (
           <strong className="pl-reply-name">{name || 'No name'}</strong>
           {chip ? <Chip tone={chip.tone} icon={chip.icon}>{chip.label}</Chip> : <Chip tone="faint">{rsvp.rsvp || 'No answer'}</Chip>}
           {rsvpBrunch(rsvp.brunch) && <Chip tone="accent" icon={Coffee}>Brunch</Chip>}
+          {rsvp.brunch === 'Maybe' && <Chip tone="faint" icon={Coffee}>Brunch?</Chip>}
+          {rsvp.afterParty === 'Yes' && <Chip tone="accent" icon={PartyPopper}>After party</Chip>}
+          {rsvp.afterParty === 'Maybe' && <Chip tone="faint" icon={PartyPopper}>After party?</Chip>}
           {presenting && <Chip tone="info" icon={Mic}>Presenting</Chip>}
         </div>
         <span className="pl-small pl-faint">{when(rsvp.createdAt)}</span>

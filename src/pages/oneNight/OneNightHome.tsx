@@ -37,7 +37,7 @@ export default function OneNightHome() {
       <style>{styles}</style>
       <div onClick={followAnchor} onKeyDown={(event) => { if (event.key === 'Escape') setMenuOpen(false); }}>
         <a className="skip" href="#main">Skip to content</a>
-        <div className={photo ? "photo-hero photo-hero--home" : "photo-hero photo-hero--home photo-hero--cutout"}><img className="slot-image" src={photo ?? heroImage} alt={photo ? "Your photo preview." : "A man in a black turtleneck eyeing a tiny gold award statuette pinched between two fingers."} decoding="async" width="850" height="664" />
+        <div className={photo ? "photo-hero photo-hero--home" : "photo-hero photo-hero--home photo-hero--cutout"}><img className="slot-image" src={photo ?? heroImage} alt={photo ? "Your photo preview." : "A man in a black turtleneck eyeing a tiny gold award statuette pinched between two fingers."} decoding="async" width="850" height="498" />
         <header className="topbar ">
         <div className="shell topbar-content">
         <a className="brand" href="#/" aria-label="Seanscars home">seansc<span className="brand-orb" aria-hidden="true"></span>rs</a><button className="nav-toggle" type="button" aria-expanded={menuOpen} aria-controls="main-nav" aria-label={menuOpen ? "Close navigation" : "Open navigation"} onClick={() => setMenuOpen(!menuOpen)}><span></span><span></span><span></span></button>
@@ -48,14 +48,14 @@ export default function OneNightHome() {
         <a href="#/info">About</a>
         <a href="#invitation">Invitation</a>
         </nav>
-        <a className="nav-cta" href="#invitation">RSVP</a>
+        <a className="nav-cta" href="#/rsvp">RSVP</a>
         </div>
         </header>
         <main id="main" tabIndex={-1} className="shell hero-content">
         <div className="hero-message">
-        <h1>Own the night.</h1>
-        <p>We’re making it easier to celebrate the movies you loved. Take your seat, and see the year in film in a whole new way.</p>
-        <a className="solid" href="#start">Get Started</a>
+        <h1>Revolutionizing movies.</h1>
+        <p>One little award at a time.</p>
+        <a className="solid" href="#/rsvp">RSVP</a>
         </div>
         </main>
         </div>
@@ -64,7 +64,7 @@ export default function OneNightHome() {
         <p className="intro">Celebrating the movies shouldn’t be complicated. So we’ve made it incredibly simple.<br className="wide-only" /> One night. One theater. All the awards we thought someone else should have given out.</p>
         <div className="steps">
         <article>
-        <a className="round-icon" href="#invitation" aria-label="Send your RSVP"><svg aria-hidden="true" viewBox="0 0 64 74"><path d="M19 17H9a2 2 0 0 0-2 2v42a3 3 0 0 0 3 3h38a3 3 0 0 0 3-3V19a2 2 0 0 0-2-2H39v9H19z" fill="currentColor"/><path d="M24 13a5 5 0 0 1 10 0h4v9H20v-9z" fill="currentColor"/><circle cx="29" cy="15" r="2.4" fill="#00b28b"/><path d="M17 34h23M17 43h23M17 52h13" fill="none" stroke="#00b28b" strokeWidth="3.4" strokeLinecap="round"/></svg>
+        <a className="round-icon" href="#/rsvp" aria-label="Send your RSVP"><svg aria-hidden="true" viewBox="0 0 64 74"><path d="M19 17H9a2 2 0 0 0-2 2v42a3 3 0 0 0 3 3h38a3 3 0 0 0 3-3V19a2 2 0 0 0-2-2H39v9H19z" fill="currentColor"/><path d="M24 13a5 5 0 0 1 10 0h4v9H20v-9z" fill="currentColor"/><circle cx="29" cy="15" r="2.4" fill="#00b28b"/><path d="M17 34h23M17 43h23M17 52h13" fill="none" stroke="#00b28b" strokeWidth="3.4" strokeLinecap="round"/></svg>
         </a>
         <h3>Send your RSVP</h3>
         <p>Let us know if you can make it and whether you’ll bring a guest.</p>

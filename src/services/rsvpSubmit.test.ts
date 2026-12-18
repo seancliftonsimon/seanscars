@@ -32,6 +32,8 @@ const form = (over: Partial<RsvpForm> = {}): RsvpForm => ({
   guestsComment: '',
   attendanceType: '',
   awardName: '',
+  brunch: 'Maybe',
+  afterParty: 'Yes',
   ...over,
 });
 
@@ -51,6 +53,11 @@ describe('rsvpFields', () => {
     expect(rsvpFields(form({ rsvp: 'regretfully', attendanceType: 'present', awardName: 'X' }))).toMatchObject({ attendanceType: 'guest', awardName: '' });
     expect(rsvpFields(form({ attendanceType: '' }))).toMatchObject({ attendanceType: 'guest', awardName: '' });
   });
+
+  it('keeps brunch and after-party answers for guests who are coming, and clears them for a decline', () => {
+    expect(rsvpFields(form({ rsvp: 'tentatively' }))).toMatchObject({ brunch: 'Maybe', afterParty: 'Yes' });
+    expect(rsvpFields(form({ rsvp: 'regretfully' }))).toMatchObject({ brunch: '', afterParty: '' });
+  });
 });
 
 describe('submitRsvp', () => {
@@ -67,7 +74,8 @@ describe('submitRsvp', () => {
       guestsComment: 'Pat',
       attendanceType: 'guest',
       awardName: '',
-      brunch: false,
+      brunch: 'Maybe',
+      afterParty: 'Yes',
       createdAt: 'SERVER_TIME',
       source: 'site',
       seasonHint: '2027',

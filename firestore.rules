@@ -12,7 +12,7 @@ service cloud.firestore {
     function isValidRsvp(d) {
       return d.keys().hasOnly([
           'firstName', 'lastName', 'email', 'rsvp', 'guestsComment',
-          'attendanceType', 'awardName', 'brunch', 'createdAt', 'source', 'seasonHint'
+          'attendanceType', 'awardName', 'brunch', 'afterParty', 'createdAt', 'source', 'seasonHint'
         ])
         && d.createdAt == request.time
         && shortString(d, 'firstName')
@@ -22,6 +22,7 @@ service cloud.firestore {
         && shortString(d, 'guestsComment')
         && shortString(d, 'attendanceType')
         && shortString(d, 'awardName')
+        && shortString(d, 'afterParty')
         && shortString(d, 'source')
         && (!('brunch' in d) || d.brunch is bool || shortString(d, 'brunch'))
         && (!('seasonHint' in d) || d.seasonHint is int || shortString(d, 'seasonHint'));

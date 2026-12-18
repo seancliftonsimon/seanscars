@@ -11,6 +11,10 @@ export interface RsvpForm {
   guestsComment: string;
   attendanceType: string;
   awardName: string;
+  /** Sunday goodbye brunch: 'Yes' | 'Maybe' | 'No', or '' when not asked (a decline). */
+  brunch: string;
+  /** After party from 10 p.m.: 'Yes' | 'Maybe' | 'No', or '' when not asked. */
+  afterParty: string;
 }
 
 /** The form fields as stored on an `rsvps` document (same shape the planner reads). */
@@ -27,7 +31,8 @@ const ATTEMPT_KEY = 'sharemony-rsvp-attempt';
 
 /** Trims the answers and clears presenter fields for a decline, as the planner expects. */
 export function rsvpFields(form: RsvpForm): RsvpFields {
-  const presenting = form.rsvp !== 'regretfully' && form.attendanceType === 'present';
+  const attending = form.rsvp !== 'regretfully';
+  const presenting = attending && form.attendanceType === 'present';
   return {
     firstName: form.firstName.trim(),
     lastName: form.lastName.trim(),
@@ -36,6 +41,8 @@ export function rsvpFields(form: RsvpForm): RsvpFields {
     guestsComment: form.guestsComment.trim(),
     attendanceType: presenting ? 'present' : 'guest',
     awardName: presenting ? form.awardName.trim() : '',
+    brunch: attending ? form.brunch : '',
+    afterParty: attending ? form.afterParty : '',
   };
 }
 
@@ -43,7 +50,6 @@ export function rsvpFields(form: RsvpForm): RsvpFields {
 export function rsvpRecord(fields: RsvpFields) {
   return {
     ...fields,
-    brunch: false,
     createdAt: serverTimestamp(),
     source: 'site',
     seasonHint: show.season,

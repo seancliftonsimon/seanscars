@@ -3,7 +3,9 @@
 The root route now uses the Dec. 16 One Night mockup: hero,
 teal-and-white storefront, Helvetica typography, three-step section, event
 details, invitation and a tab-only optional hero crop preview. The hero is
-Sean's transparent-background portrait (`hero-host.webp`) on deep teal. The original Home component is still in the tree for reference.
+Sean's transparent-background portrait (`hero-host.webp`, cropped above the
+waist) on deep teal, with "Revolutionizing movies. One little award at a
+time." and an RSVP button. Every RSVP link and button goes straight to `#/rsvp`. The original Home component is still in the tree for reference.
 The dedicated layout and styles are isolated from the rest of the app.
 
 - **Design reference:** https://seanscars-one-night.thetitularrole.chatgpt.site
@@ -42,9 +44,13 @@ RSVP buttons already point at `#/rsvp`.
   shows only after Firestore confirms; a retry or reload with the same answers
   reuses one document id. Formspree is gone (old `src/pages/RSVP.tsx` removed).
 - **Record shape:** the fields the planner already reads, plus
-  `source: 'site'`, `seasonHint: '2027'`, `brunch: false`. No brunch or
-  social-hour question; one RSVP covers 6 p.m. doors and social hour and the
-  7 p.m. show.
+  `source: 'site'`, `seasonHint: '2027'`, and two head-count answers asked
+  only of guests who are coming: `brunch` (Sunday goodbye brunch) and
+  `afterParty` (from 10 p.m. near the theater), each 'Yes' | 'Maybe' | 'No'
+  ('' for a decline). The planner files 'Yes' brunch as before and shows
+  Brunch?/After party chips in Replies. There is no social-hour question.
+- **Rules:** `afterParty` is a new field, so the live Firestore rules must list
+  it (`firestore.rules` in the repo does) or every RSVP is refused.
 - **Event facts:** `src/data/currentSharemony.ts`, shared by the RSVP page and
   `/info` (which now shows the 2027 schedule and venue).
 - **Not brought over from the draft:** the stage-2 `firestore.rules`

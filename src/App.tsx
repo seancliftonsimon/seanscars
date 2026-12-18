@@ -27,7 +27,7 @@ const adminSlug = configuredAdminSlug || DEFAULT_ADMIN_SLUG;
 const adminRoutePath = `/${adminSlug.replace(/^\/+/, '')}`;
 
 function getPageTitle(pathname: string): string {
-  if (pathname === '/') return 'Own the night | The 2027 Seanscars';
+  if (pathname === '/') return 'Revolutionizing movies | The 2027 Seanscars';
   if (pathname === '/rsvp') return 'RSVP | The 2027 Seanscars';
   if (pathname === '/info') return `Event Info | ${BASE_TITLE}`;
   if (pathname === '/history') return `History | ${BASE_TITLE}`;

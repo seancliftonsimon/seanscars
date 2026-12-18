@@ -5,7 +5,7 @@
  * `rsvps`. Invented data only; nothing reaches the real project.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 const net = vi.hoisted(() => ({ failNext: 0, hold: null as Promise<void> | null, writes: 0 }));
 
@@ -45,7 +45,13 @@ function fillIn(answer: Answer, email: string) {
   fireEvent.change(screen.getByLabelText('Last name'), { target: { value: 'Guest' } });
   fireEvent.change(screen.getByLabelText('Email'), { target: { value: email } });
   fireEvent.click(screen.getByLabelText(answer));
+  if (answer !== 'Regretfully decline') {
+    fireEvent.click(within(group(/goodbye brunch/)).getByLabelText('Maybe'));
+    fireEvent.click(within(group(/after party/)).getByLabelText('Yes'));
+  }
 }
+
+const group = (name: RegExp) => screen.getByRole('group', { name });
 
 const submit = () => fireEvent.submit(screen.getByRole('button', { name: /Send RSVP|Try again|Sending/ }).closest('form')!);
 
@@ -62,11 +68,23 @@ describe('2027 RSVP form on the fake Firestore', () => {
     const timing = document.getElementById('rsvp-timing')!;
     expect(timing.textContent).toMatch(/Doors and social hour at 6 p\.m\./);
     expect(timing.textContent).toMatch(/starts promptly at 7 p\.m\./);
+    expect(timing.textContent).not.toMatch(/covers/);
     fireEvent.click(screen.getByLabelText('Enthusiastically accept'));
     const boxes = screen.getAllByRole('checkbox');
     expect(boxes).toHaveLength(1);
     expect(screen.getByLabelText('I’d like to present an award.')).toBe(boxes[0]);
-    expect(document.body.textContent).not.toMatch(/brunch/i);
+  });
+
+  it('asks guests who are coming about the Sunday brunch and the 10 p.m. after party, with Maybe', () => {
+    expect(screen.queryByRole('group', { name: /goodbye brunch/ })).toBeNull();
+    fireEvent.click(screen.getByLabelText('Tentatively accept'));
+    for (const name of [/goodbye brunch on Sunday, February 21/, /after party, from 10 p\.m\. near the theater/]) {
+      const g = group(name);
+      expect(within(g).getAllByRole('radio').map((r) => (r as HTMLInputElement).value)).toEqual(['Yes', 'Maybe', 'No']);
+    }
+    expect(screen.getByText(/still working out the details/).textContent).toMatch(/head count/);
+    fireEvent.click(screen.getByLabelText('Regretfully decline'));
+    expect(screen.queryByRole('group', { name: /after party/ })).toBeNull();
   });
 
   it('accept: one reply in the planner’s record shape with the 2027 season hint', async () => {
@@ -90,7 +108,8 @@ describe('2027 RSVP form on the fake Firestore', () => {
       guestsComment: 'Pat Example',
       attendanceType: 'present',
       awardName: 'The Snackies',
-      brunch: false,
+      brunch: 'Maybe',
+      afterParty: 'Yes',
       source: 'site',
       seasonHint: '2027',
     });
@@ -115,7 +134,7 @@ describe('2027 RSVP form on the fake Firestore', () => {
     await screen.findByText('We’ll miss you.');
     const rows = await stored('no@example.com');
     expect(rows).toHaveLength(1);
-    expect(rows[0]).toMatchObject({ rsvp: 'regretfully', attendanceType: 'guest', awardName: '' });
+    expect(rows[0]).toMatchObject({ rsvp: 'regretfully', attendanceType: 'guest', awardName: '', brunch: '', afterParty: '' });
   });
 
   it('shows the thank-you only after Firestore confirms', async () => {

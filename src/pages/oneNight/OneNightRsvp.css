@@ -1,12 +1,12 @@
 /* /rsvp only. Loaded after OneNightHome.css in the same shadow root, so it
    reuses the homepage's palette, type scale, .shell, .overline, .solid and
    .teal-link. */
-.photo-hero--rsvp{min-height:clamp(300px,26vw,460px)}
-.photo-hero--rsvp .hero-content{align-items:end;padding-bottom:clamp(32px,3.4vw,60px)}
-.photo-hero--rsvp .hero-message{padding-top:clamp(70px,6vw,110px);max-width:none}
+.photo-hero--rsvp{min-height:clamp(210px,16vw,290px)}
+.photo-hero--rsvp .hero-content{align-items:end;padding-bottom:clamp(26px,2.4vw,44px)}
+.photo-hero--rsvp .hero-message{padding-top:clamp(62px,5.4vw,96px);max-width:none}
 .photo-hero--rsvp .hero-message p{max-width:none;margin:0}
 
-.rsvp-section{background:#f1f4f3;padding:clamp(48px,6vw,104px) 0 clamp(64px,8vw,130px);outline:none}
+.rsvp-section{background:#f1f4f3;padding:clamp(36px,4vw,72px) 0 clamp(64px,8vw,130px);outline:none}
 .rsvp-layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,96px);align-items:start}
 .rsvp-details h2{font-size:clamp(28px,2.4vw,42px);max-width:15ch}
 .rsvp-details dl{margin:clamp(24px,2.6vw,42px) 0 0;display:grid;gap:1.35rem}
@@ -35,6 +35,9 @@
 .choice:hover{border-color:var(--teal)}
 .choice:has(input:checked){border-color:var(--teal);background:#f0faf7}
 .choice input{accent-color:var(--teal);width:20px;height:20px;margin:0;flex:none}
+.choice-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem}
+.extras{display:grid;gap:1.35rem;padding-top:1.35rem;border-top:1px solid #e1e8e5}
+.extras-note{color:var(--muted);font-size:15px;line-height:1.5}
 .rsvp-form .solid{margin-top:1.6rem;border:0;width:100%}
 .rsvp-form .solid:disabled{opacity:.7;cursor:progress}
 .rsvp-error{margin-bottom:1.35rem;padding:.9rem 1.1rem;border-left:3px solid #b3261e;background:#fbeceb;color:#7a1c16;line-height:1.5}
@@ -43,4 +46,4 @@
 .rsvp-done .teal-link{margin-top:1.4rem}
 
 @media(max-width:900px){.rsvp-layout{grid-template-columns:1fr}.rsvp-layout>.rsvp-card{order:-1}.rsvp-details h2{max-width:none}}
-@media(max-width:650px){.photo-hero--rsvp{min-height:300px}.photo-hero--rsvp .hero-content{padding-bottom:2rem}.photo-hero--rsvp .hero-message{padding-top:80px}.photo-hero--rsvp .hero-content h1{font-size:43px}.photo-hero--rsvp .hero-message p{font-size:17px}.field-row{grid-template-columns:1fr}.rsvp-card{padding:1.4rem 1.1rem}}
+@media(max-width:650px){.photo-hero--rsvp{min-height:200px}.photo-hero--rsvp .hero-content{padding-bottom:1.4rem}.photo-hero--rsvp .hero-message{padding-top:72px}.photo-hero--rsvp .hero-content h1{font-size:43px}.photo-hero--rsvp .hero-message p{font-size:17px}.field-row{grid-template-columns:1fr}.rsvp-card{padding:1.4rem 1.1rem}}

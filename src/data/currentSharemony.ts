@@ -1,5 +1,6 @@
 // Guest-facing facts shared by Home, Event Info, and RSVP.
-// Leave off private concessions, the after-party and any RSVP deadline until confirmed.
+// Leave off private concessions and any RSVP deadline until confirmed. The
+// brunch and after party are asked about for the head count; details are still open.
 export const currentSharemony = {
   season: '2027',
   title: 'The 7th Annual Award Sharemony',
@@ -13,6 +14,9 @@ export const currentSharemony = {
   /** The social hour is part of the event, so one RSVP covers it. */
   arrival: 'Doors open at 6 p.m. for the social hour. The awards start promptly at 7 p.m.',
   runsUntil: 'The show runs until 10 p.m.',
+  /** Asked on the RSVP form for the head count; details still being worked out. */
+  afterParty: '10 p.m.',
+  brunchDay: 'Sunday, February 21',
   venue: '4EYE Film Center',
   address: '340 Maple Drive SW, Washington, DC 20024',
   venueGuide: 'https://4eyefilmcenter.org/visit/',

@@ -25,6 +25,8 @@ const form = (over: Partial<import('../../src/services/rsvpSubmit').RsvpForm> = 
   guestsComment: '',
   attendanceType: '',
   awardName: '',
+  brunch: 'Yes',
+  afterParty: 'Maybe',
   ...over,
 });
 
@@ -71,7 +73,8 @@ describe('guests submitting the 2027 RSVP form', () => {
         rsvp: answer,
         source: 'site',
         seasonHint: '2027',
-        brunch: false,
+        brunch: answer === 'regretfully' ? '' : 'Yes',
+        afterParty: answer === 'regretfully' ? '' : 'Maybe',
         attendanceType: answer === 'regretfully' ? 'guest' : 'present',
         awardName: answer === 'regretfully' ? '' : 'The Snackies',
       });

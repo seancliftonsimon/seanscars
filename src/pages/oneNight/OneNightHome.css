@@ -12,7 +12,7 @@
 .photo-hero--cutout{background:radial-gradient(120% 90% at 78% 30%,#0a8f74 0%,#007560 45%,#005a4a 100%)}
 .photo-hero--cutout::before{display:none}
 /* Width capped so the raised hand stays clear of the headline and intro. */
-.photo-hero--home.photo-hero--cutout>.slot-image{inset:auto 0 0 auto;width:auto;height:84%;max-width:calc(100vw - (100vw - var(--shell))/2 - 34vw);object-fit:contain;object-position:right bottom}
-@media(max-width:900px){.photo-hero--home.photo-hero--cutout>.slot-image{max-width:calc(100vw - (100vw - var(--shell))/2 - 46vw)}}
+.photo-hero--home.photo-hero--cutout>.slot-image{inset:auto -5vw 0 auto;width:auto;height:84%;max-width:calc(100vw - (100vw - var(--shell))/2 - 26vw);object-fit:contain;object-position:right bottom}
+@media(max-width:900px){.photo-hero--home.photo-hero--cutout>.slot-image{right:0;max-width:calc(100vw - (100vw - var(--shell))/2 - 46vw)}}
 .photo-hero--cutout .solid{background:#fff;color:#00604e}.photo-hero--cutout .solid:hover,.photo-hero--cutout .solid:focus-visible{background:#e6f5f1}.photo-hero--cutout .solid:focus-visible{outline-color:#fff}
 @media(max-width:650px){.photo-hero--home.photo-hero--cutout{min-height:640px}.photo-hero--home.photo-hero--cutout>.slot-image{inset:58px -16% auto auto;height:auto;width:112%;max-width:none;-webkit-mask-image:linear-gradient(#000 62%,transparent 96%);mask-image:linear-gradient(#000 62%,transparent 96%)}.photo-hero--cutout::before{display:block;background:linear-gradient(0deg,#004d3fee 0,#004d3fcc 34%,transparent 60%)}}

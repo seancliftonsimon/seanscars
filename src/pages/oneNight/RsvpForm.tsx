@@ -10,12 +10,22 @@ const EMPTY: Answers = {
   guestsComment: '',
   attendanceType: '',
   awardName: '',
+  brunch: '',
+  afterParty: '',
 };
 
 const ANSWERS = [
   { value: 'enthusiastically', label: 'Enthusiastically accept' },
   { value: 'tentatively', label: 'Tentatively accept' },
   { value: 'regretfully', label: 'Regretfully decline' },
+] as const;
+
+const MAYBE = ['Yes', 'Maybe', 'No'] as const;
+
+/** The extra events, asked only of guests who are coming. */
+const EXTRAS = [
+  { name: 'brunch', question: `Would you be interested in a goodbye brunch on ${show.brunchDay}?` },
+  { name: 'afterParty', question: `Do you expect to join the after party, from ${show.afterParty} near the theater?` },
 ] as const;
 
 const PENDING_MESSAGE =
@@ -117,7 +127,6 @@ export default function RsvpForm() {
 
         <div className="rsvp-timing" id="rsvp-timing">
           <p><strong>Doors and social hour at {show.doors}</strong> The show starts promptly at {show.start} and runs until 10.</p>
-          <p>One RSVP covers the whole evening.</p>
         </div>
 
         <fieldset className="choice-group" aria-describedby="rsvp-timing">
@@ -153,6 +162,22 @@ export default function RsvpForm() {
                 <input name="awardName" value={answers.awardName} onChange={change} />
               </label>
             )}
+            <div className="extras">
+              <p className="extras-note" id="extras-note">We’re still working out the details of the Sunday brunch and the after party. Knowing whether you expect to come helps with our head count.</p>
+              {EXTRAS.map((x) => (
+                <fieldset key={x.name} className="choice-group" aria-describedby="extras-note">
+                  <legend>{x.question}</legend>
+                  <div className="choice-row">
+                    {MAYBE.map((v) => (
+                      <label key={v} className="choice">
+                        <input type="radio" name={x.name} value={v} checked={answers[x.name] === v} onChange={change} required />
+                        <span>{v}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+              ))}
+            </div>
           </>
         )}
         {answers.rsvp === 'regretfully' && (

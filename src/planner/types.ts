@@ -284,8 +284,10 @@ export interface Rsvp {
   guestsComment: string;
   attendanceType: string;
   awardName: string;
-  /** The current RSVP form sends 'Yes' | 'No'. */
+  /** Older forms sent a boolean or 'Yes' | 'No'; the 2027 form sends 'Yes' | 'Maybe' | 'No' ('' if not asked). */
   brunch: string | boolean;
+  /** 2027 form: after party from 10 p.m., 'Yes' | 'Maybe' | 'No' ('' if not asked). */
+  afterParty?: string;
   createdAt: Timestamp | null;
   source: string;
   seasonHint?: string | number;
