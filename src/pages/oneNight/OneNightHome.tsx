@@ -1,24 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
 import heroImage from './hero-host.webp';
 import OneNightLayout from './OneNightLayout';
 import EveningTimeline from './EveningTimeline';
 import { currentSharemony as show } from '../../data/currentSharemony';
 
-/** The 2027 homepage: hero, the invitation's facts, the evening, presenting. */
+/** The 2027 homepage: hero, why come, the invitation's facts, the evening, presenting. */
 export default function OneNightHome() {
-  const [photo, setPhoto] = useState<string | null>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => () => {
-    if (photo) URL.revokeObjectURL(photo);
-  }, [photo]);
-
-  return <OneNightLayout
-    page="home"
-    footerExtra={<button type="button" onClick={() => dialog.current?.showModal()}>Preview your photo</button>}
-  >
-    <div className={photo ? 'photo-hero photo-hero--home' : 'photo-hero photo-hero--home photo-hero--cutout'}>
-      <img className="slot-image" src={photo ?? heroImage} alt={photo ? 'Your photo preview.' : 'A man in a black turtleneck eyeing a tiny gold award statuette pinched between two fingers.'} decoding="async" width="850" height="498" />
+  return <OneNightLayout page="home">
+    <div className="photo-hero photo-hero--home photo-hero--cutout">
+      <img className="slot-image" src={heroImage} alt="A man in a black turtleneck eyeing a tiny gold award statuette pinched between two fingers." decoding="async" width="850" height="498" />
       <main id="main" tabIndex={-1} className="shell hero-content">
         <div className="hero-message">
           <h1>Revolutionizing movies.</h1>
@@ -27,6 +16,13 @@ export default function OneNightHome() {
         </div>
       </main>
     </div>
+
+    <section className="show-section pitch-section" aria-labelledby="pitch-heading">
+      <div className="reading">
+        <h2 id="pitch-heading">You can't see everything.</h2>
+        <p>So the Seanscars and the other awards presented at the Award Sharemony will help you pick out the winners from 2026 to catch up on.</p>
+      </div>
+    </section>
 
     <section className="start shell" aria-labelledby="invite-heading">
       <h2 id="invite-heading">You and a guest are cordially invited</h2>
@@ -69,18 +65,5 @@ export default function OneNightHome() {
       </div>
     </section>
 
-    <dialog ref={dialog} className="modal" aria-labelledby="one-night-photo-dialog">
-      <form method="dialog"><button aria-label="Close photo preview" className="modal-close">×</button></form>
-      <h2 id="one-night-photo-dialog">Preview your photo</h2>
-      <p>Check the hero crop in this tab. Nothing is uploaded or saved.</p>
-      <label>Homepage hero <small>Wide crop. Keep the person on the right.</small>
-        <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={(event) => {
-          const file = event.currentTarget.files?.[0];
-          if (file?.type.startsWith('image/')) setPhoto(URL.createObjectURL(file));
-          event.currentTarget.value = '';
-        }} />
-      </label>
-      <div className="modal-actions"><button type="button" className="outline" onClick={() => setPhoto(null)}>Restore the current photo</button></div>
-    </dialog>
   </OneNightLayout>;
 }

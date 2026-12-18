@@ -14,11 +14,10 @@ const NAV: { page: Page; href: string; label: string }[] = [
  * OneNightHome.css (plus any page styles), the top bar and the footer. The top
  * bar overlays whatever teal hero the page starts with.
  */
-export default function OneNightLayout({ page, styles = [], children, footerExtra }: {
+export default function OneNightLayout({ page, styles = [], children }: {
   page: Page;
   styles?: string[];
   children: ReactNode;
-  footerExtra?: ReactNode;
 }) {
   const [root, setRoot] = useState<ShadowRoot | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -69,9 +68,8 @@ export default function OneNightLayout({ page, styles = [], children, footerExtr
               <a href="#/">Home</a>
               <a href="#/info">About</a>
               <a href="#/history">Past shows</a>
-              {footerExtra}
             </div>
-            <p>© 2027 The Seanscars · A film-awards invitation and visual parody. Not affiliated with Theranos.</p>
+            <p>© 2027 The Seanscars · Not affiliated with Theranos.</p>
           </div>
         </footer>
       </div>

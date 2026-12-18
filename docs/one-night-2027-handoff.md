@@ -1,11 +1,13 @@
 # 2027 Seanscars homepage: One Night
 
 The root route uses the Dec. 16 One Night mockup's layout, teal palette and
-Helvetica typography. Below the hero the homepage now carries the printed
+Helvetica typography. Below the hero comes "You can't see everything." (the
+Sharemony helps you pick which 2026 winners to catch up on), then the printed
 invitation's core facts ("You and a guest are cordially invited", date, venue,
 dress code, RSVP by January 23), a simple timeline of the evening, and the
-presenter sign-up pitch, with no eyebrow labels and no show menu. A tab-only
-hero crop preview stays in the footer. The hero is
+presenter sign-up pitch, with no eyebrow labels and no show menu. The
+footer's photo-preview tool is removed; the footer reads "Not affiliated with
+Theranos." The hero is
 Sean's transparent-background portrait (`hero-host.webp`, cropped above the
 waist) on deep teal, with "Revolutionizing movies. One little award at a
 time." and an RSVP button. Every RSVP link and button goes straight to `#/rsvp`. The original Home component is still in the tree for reference.
