@@ -1,10 +1,6 @@
 /* /rsvp only. Loaded after OneNightHome.css in the same shadow root, so it
-   reuses the homepage's palette, type scale, .shell, .overline, .solid and
+   reuses the base palette, type scale, .shell, .photo-hero--short, .solid and
    .teal-link. */
-.photo-hero--rsvp{min-height:clamp(210px,16vw,290px)}
-.photo-hero--rsvp .hero-content{align-items:end;padding-bottom:clamp(26px,2.4vw,44px)}
-.photo-hero--rsvp .hero-message{padding-top:clamp(62px,5.4vw,96px);max-width:none}
-.photo-hero--rsvp .hero-message p{max-width:none;margin:0}
 
 .rsvp-section{background:#f1f4f3;padding:clamp(36px,4vw,72px) 0 clamp(64px,8vw,130px);outline:none}
 .rsvp-layout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,96px);align-items:start}
@@ -46,4 +42,4 @@
 .rsvp-done .teal-link{margin-top:1.4rem}
 
 @media(max-width:900px){.rsvp-layout{grid-template-columns:1fr}.rsvp-layout>.rsvp-card{order:-1}.rsvp-details h2{max-width:none}}
-@media(max-width:650px){.photo-hero--rsvp{min-height:200px}.photo-hero--rsvp .hero-content{padding-bottom:1.4rem}.photo-hero--rsvp .hero-message{padding-top:72px}.photo-hero--rsvp .hero-content h1{font-size:43px}.photo-hero--rsvp .hero-message p{font-size:17px}.field-row{grid-template-columns:1fr}.rsvp-card{padding:1.4rem 1.1rem}}
+@media(max-width:650px){.field-row{grid-template-columns:1fr}.rsvp-card{padding:1.4rem 1.1rem}}

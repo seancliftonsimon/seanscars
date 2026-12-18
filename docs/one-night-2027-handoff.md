@@ -1,8 +1,11 @@
 # 2027 Seanscars homepage: One Night
 
-The root route now uses the Dec. 16 One Night mockup: hero,
-teal-and-white storefront, Helvetica typography, three-step section, event
-details, invitation and a tab-only optional hero crop preview. The hero is
+The root route uses the Dec. 16 One Night mockup's layout, teal palette and
+Helvetica typography. Below the hero the homepage now carries the printed
+invitation's core facts ("You and a guest are cordially invited", date, venue,
+dress code, RSVP by January 23), a simple timeline of the evening, and the
+presenter sign-up pitch, with no eyebrow labels and no show menu. A tab-only
+hero crop preview stays in the footer. The hero is
 Sean's transparent-background portrait (`hero-host.webp`, cropped above the
 waist) on deep teal, with "Revolutionizing movies. One little award at a
 time." and an RSVP button. Every RSVP link and button goes straight to `#/rsvp`. The original Home component is still in the tree for reference.
@@ -18,9 +21,16 @@ The dedicated layout and styles are isolated from the rest of the app.
   portrait bottom-right and cap its width so the raised hand stays clear of
   the headline; on phones it sits above the text and fades out. The earlier
   stand-in photo (`home.webp`) is removed.
-- **Routes:** RSVP, Info and History point to existing app routes. This branch
-  changes only the homepage and does not include the separate RSVP draft.
+- **Shared shell:** `OneNightLayout.tsx` (shadow root, top bar with Home,
+  About, Past shows and RSVP, footer) wraps Home, About (`/info`,
+  `OneNightAbout.tsx`/`.css`) and RSVP. `EveningTimeline.tsx` is the
+  6 p.m. → 7 p.m. → 10 p.m. → Sunday timeline used on Home and About. The old
+  `src/pages/Info.tsx` is removed; its Sharemony and Seanscars copy now lives
+  on the About page. History is still the old app route.
   Preserve planner, guest data, votes and the current database configuration.
+- **Wording:** follow the printed invitation (Social Hour 6–7, Award Show
+  7–10, "Flashy, fancy, fun", "Drinks and light bites will be available for
+  purchase", "Want to present awards of your own? Sign up when you RSVP!").
 - **Event details:** Saturday, February 20, 2027, 4EYE Film Center. Doors and
   social hour at 6 p.m.; the show starts promptly at 7 p.m. and ends at 10.
   No separate RSVP checkbox for the social hour.
@@ -51,8 +61,8 @@ RSVP buttons already point at `#/rsvp`.
   Brunch?/After party chips in Replies. There is no social-hour question.
 - **Rules:** `afterParty` is a new field, so the live Firestore rules must list
   it (`firestore.rules` in the repo does) or every RSVP is refused.
-- **Event facts:** `src/data/currentSharemony.ts`, shared by the RSVP page and
-  `/info` (which now shows the 2027 schedule and venue).
+- **Event facts:** `src/data/currentSharemony.ts`, shared by Home, About and
+  RSVP.
 - **Not brought over from the draft:** the stage-2 `firestore.rules`
   (organizer-only reads) and the planner's Google sign-in for Replies. Rules
   and planner are unchanged here, and the form works under the current rules.

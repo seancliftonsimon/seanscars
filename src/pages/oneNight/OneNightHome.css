@@ -16,3 +16,50 @@
 @media(max-width:900px){.photo-hero--home.photo-hero--cutout>.slot-image{right:0;max-width:calc(100vw - (100vw - var(--shell))/2 - 46vw)}}
 .photo-hero--cutout .solid{background:#fff;color:#00604e}.photo-hero--cutout .solid:hover,.photo-hero--cutout .solid:focus-visible{background:#e6f5f1}.photo-hero--cutout .solid:focus-visible{outline-color:#fff}
 @media(max-width:650px){.photo-hero--home.photo-hero--cutout{min-height:640px}.photo-hero--home.photo-hero--cutout>.slot-image{inset:58px -16% auto auto;height:auto;width:112%;max-width:none;-webkit-mask-image:linear-gradient(#000 62%,transparent 96%);mask-image:linear-gradient(#000 62%,transparent 96%)}.photo-hero--cutout::before{display:block;background:linear-gradient(0deg,#004d3fee 0,#004d3fcc 34%,transparent 60%)}}
+
+/* ---------- Shared by Home, About and RSVP (OneNightLayout) ---------- */
+/* The top bar now sits before the hero and overlays it from the host. */
+.primary a[aria-current=page]{text-decoration:underline;text-underline-offset:4px}
+/* Homepage hero, a little shorter so the headline sits closer to the nav. */
+@media(min-width:651px){.photo-hero--home.photo-hero--cutout{min-height:44vw;max-height:820px}}
+/* Short teal header for inner pages. */
+.photo-hero--short{min-height:clamp(210px,16vw,290px)}
+.photo-hero--short .hero-content{align-items:end;padding-bottom:clamp(26px,2.4vw,44px)}
+.photo-hero--short .hero-message{padding-top:clamp(72px,6vw,108px);max-width:none}
+.photo-hero--short .hero-message p{max-width:none;margin:0}
+
+/* Homepage: the invitation's facts reuse .start/.steps; icons are not links. */
+.start h2{max-width:none}
+span.round-icon:hover{background:var(--teal)}
+.steps .teal-link{font-size:inherit;margin-top:.35rem}
+.rsvp-by{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;align-items:center;justify-content:center;margin-top:clamp(8px,1vw,16px)}
+.rsvp-by p{font-size:clamp(19px,1.5vw,25px);font-weight:400;letter-spacing:-.02em;color:var(--ink)}
+
+/* The evening timeline: across on wide screens, down on narrow ones. */
+.evening-section h2,.present-section h2{font-size:clamp(32px,2.83vw,48px)}
+.timeline{list-style:none;margin:clamp(32px,3.6vw,60px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2vw,32px);position:relative}
+.timeline::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:linear-gradient(90deg,var(--teal) 0 50%,#9fd9cb 50% 100%)}
+.timeline li{position:relative;padding-top:38px}
+.timeline-dot{position:absolute;top:0;left:0;width:20px;height:20px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 5px #f4f5f5}
+.timeline li.tbd .timeline-dot{background:#f4f5f5;border:2px dashed var(--teal-text)}
+.timeline-time{font-weight:700;color:var(--teal-text);font-size:clamp(15px,1.1vw,18px);margin-bottom:.35rem}
+.timeline h3{font-size:clamp(21px,1.69vw,28px);font-weight:400;letter-spacing:-.024em;line-height:1.2}
+.timeline h3+p{margin-top:.55rem;color:var(--muted);font-weight:300;font-size:clamp(15px,1.15vw,19px);line-height:1.55}
+
+.present-section{padding:clamp(66px,8vw,130px) 0;text-align:center}
+.present-section h2{margin-inline:auto;max-width:30ch}
+.present-section p{font-size:clamp(17px,1.54vw,26px);color:var(--muted);line-height:1.52;font-weight:300;margin:1.2em auto 0;max-width:36ch}
+.present-section .teal-link{margin-top:1.2em}
+
+@media(max-width:820px){
+  .timeline{grid-template-columns:1fr;gap:1.7rem;padding-left:38px}
+  .timeline::before{left:9px;right:auto;top:6px;bottom:6px;width:2px;height:auto;background:linear-gradient(180deg,var(--teal) 0 50%,#9fd9cb 50% 100%)}
+  .timeline li{padding-top:0}
+  .timeline-dot{left:-38px;top:2px}
+}
+@media(max-width:650px){
+  .photo-hero--short{min-height:200px}.photo-hero--short .hero-content{padding-bottom:1.4rem}.photo-hero--short .hero-message{padding-top:72px}.photo-hero--short .hero-content h1{font-size:43px}.photo-hero--short .hero-message p{font-size:17px}
+  .steps article{grid-template-columns:70px 1fr}
+  .rsvp-by{justify-content:flex-start}
+  .present-section{text-align:left}.present-section h2,.present-section p{margin-inline:0}
+}

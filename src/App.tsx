@@ -3,7 +3,7 @@ import { HashRouter as Router, Routes, Route, useLocation } from 'react-router-d
 import Navbar from './components/Navbar';
 import OneNightHome from './pages/oneNight/OneNightHome';
 import OneNightRsvp from './pages/oneNight/OneNightRsvp';
-import Info from './pages/Info';
+import OneNightAbout from './pages/oneNight/OneNightAbout';
 import History from './pages/History';
 import HallOfFame from './pages/HallOfFame';
 import Media from './pages/Media';
@@ -29,7 +29,7 @@ const adminRoutePath = `/${adminSlug.replace(/^\/+/, '')}`;
 function getPageTitle(pathname: string): string {
   if (pathname === '/') return 'Revolutionizing movies | The 2027 Seanscars';
   if (pathname === '/rsvp') return 'RSVP | The 2027 Seanscars';
-  if (pathname === '/info') return `Event Info | ${BASE_TITLE}`;
+  if (pathname === '/info') return 'About | The 2027 Seanscars';
   if (pathname === '/history') return `History | ${BASE_TITLE}`;
   if (pathname === '/hall-of-fame') return `Hall of Fame | ${BASE_TITLE}`;
   if (pathname === '/media') return `Past Songs | ${BASE_TITLE}`;
@@ -59,13 +59,13 @@ function AppContent() {
 
   if (location.pathname === '/') return <OneNightHome />;
   if (location.pathname === '/rsvp') return <OneNightRsvp />;
+  if (location.pathname === '/info') return <OneNightAbout />;
 
   return (
     <div className="app">
       {!hideNavbar && <Navbar />}
       <main>
         <Routes>
-          <Route path="/info" element={<Info />} />
           <Route path="/history" element={<History />} />
           <Route path="/hall-of-fame" element={<HallOfFame />} />
           <Route path="/media" element={<Media />} />

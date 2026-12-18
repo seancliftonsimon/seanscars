@@ -90,7 +90,6 @@ export default function RsvpForm() {
     const declined = sentAnswer === 'regretfully';
     return (
       <div className="rsvp-card rsvp-done" role="status">
-        <p className="overline">RSVP received</p>
         <h2>{declined ? 'We’ll miss you.' : 'You’re on the list.'}</h2>
         <p>
           {declined
