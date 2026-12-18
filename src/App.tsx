@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react';
 import { HashRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
 import Navbar from './components/Navbar';
-import Home from './pages/Home';
+import OneNightHome from './pages/oneNight/OneNightHome';
 import RSVP from './pages/RSVP';
 import Info from './pages/Info';
 import History from './pages/History';
@@ -27,7 +27,7 @@ const adminSlug = configuredAdminSlug || DEFAULT_ADMIN_SLUG;
 const adminRoutePath = `/${adminSlug.replace(/^\/+/, '')}`;
 
 function getPageTitle(pathname: string): string {
-  if (pathname === '/') return `Home | ${BASE_TITLE}`;
+  if (pathname === '/') return 'Own the night | The 2027 Seanscars';
   if (pathname === '/rsvp') return `RSVP | ${BASE_TITLE}`;
   if (pathname === '/info') return `Event Info | ${BASE_TITLE}`;
   if (pathname === '/history') return `History | ${BASE_TITLE}`;
@@ -57,12 +57,13 @@ function AppContent() {
   const isPlanner = isPlannerPath(location.pathname);
   const hideNavbar = isVotePath || isAdminPath || isBackstagePath || isPlanner;
 
+  if (location.pathname === '/') return <OneNightHome />;
+
   return (
     <div className="app">
       {!hideNavbar && <Navbar />}
       <main>
         <Routes>
-          <Route path="/" element={<Home />} />
           <Route path="/rsvp" element={<RSVP />} />
           <Route path="/info" element={<Info />} />
           <Route path="/history" element={<History />} />
