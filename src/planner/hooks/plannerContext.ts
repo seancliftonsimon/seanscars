@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 import type { Rsvp, Season, WithId } from '../types';
 import type { SeasonData } from './useSeasonData';
 import type { DerivedPhase } from '../logic/phase';
+import type { OrganizerState } from './useOrganizer';
 
 export interface PlannerContextValue {
   season: WithId<Season> | null;
@@ -9,6 +10,8 @@ export interface PlannerContextValue {
   /** Unprocessed RSVPs for this season (or with no season hint), newest first. */
   inbox: WithId<Rsvp>[];
   inboxLoading: boolean;
+  /** RSVPs are only read for a signed-in organizer; this says where that stands. */
+  organizer: OrganizerState;
   phase: DerivedPhase | null;
   today: string;
 }

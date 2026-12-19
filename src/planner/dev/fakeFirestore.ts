@@ -135,6 +135,9 @@ function persist() {
 }
 
 load();
+// The invented organizer from fakeApp.ts, unless `?organizer=no`.
+if (params().get('organizer') === 'no') store.delete('organizers/fake-organizer');
+else store.set('organizers/fake-organizer', { note: 'Fake organizer' });
 
 /* ---------- refs ---------- */
 
