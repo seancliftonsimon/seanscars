@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import opening2026 from './stills/ViQLy2LVbIU.webp';
+import imGood from './stills/NhE_e0uhX4k.webp';
 import opening2025 from './stills/AE3kXZzpiMc.webp';
 import gotToGo from './stills/E45f_kY8YFo.webp';
 import opening2024 from './stills/4WGwyvgxIvE.webp';
@@ -8,8 +10,12 @@ import nepoBaby from './stills/NSthgSNIN5Q.webp';
 import archiveStyles from './OneNightArchive.css?inline';
 import OneNightLayout from './OneNightLayout';
 
-/** Songs by year, newest first. `note` is the parody credit. */
+/** Songs by year, newest first. `note` is an optional credit. */
 const SONGS: { year: number; songs: { title: string; note?: string; videoId: string; still: string }[] }[] = [
+  { year: 2026, songs: [
+    { title: '2026 Seanscars Opening Medley', videoId: 'ViQLy2LVbIU', still: opening2026 },
+    { title: 'I’m Good (Live)', note: 'Hannah Litman and Cassie Collentine', videoId: 'NhE_e0uhX4k', still: imGood },
+  ] },
   { year: 2025, songs: [
     { title: '2025 Seanscars Opening Medley', videoId: 'AE3kXZzpiMc', still: opening2025 },
     { title: 'G-O-T-T-O-G-O', note: 'Chappell Roan parody', videoId: 'E45f_kY8YFo', still: gotToGo },
@@ -56,7 +62,7 @@ export default function OneNightSongs() {
                     />
                   ) : (
                     <button className="video-trigger" type="button" aria-label={`Play ${s.title}`} onClick={() => setPlaying(s.videoId)}>
-                      <img src={s.still} alt="" width="768" height="432" loading={year === 2025 ? 'eager' : 'lazy'} decoding="async" />
+                      <img src={s.still} alt="" width="768" height="432" loading={year === SONGS[0].year ? 'eager' : 'lazy'} decoding="async" />
                       <span className="video-play" aria-hidden="true">
                         <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M8 4v16l13-8z" /></svg>
                       </span>
