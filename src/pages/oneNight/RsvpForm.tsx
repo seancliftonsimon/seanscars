@@ -1,3 +1,4 @@
+import { rememberRsvp } from './rsvpReminder';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { submitRsvp, type RsvpForm as Answers, type SubmitResult } from '../../services/rsvpSubmit';
 import { currentSharemony as show } from '../../data/currentSharemony';
@@ -61,6 +62,7 @@ export default function RsvpForm() {
   const showResult = (result: SubmitResult, answer: string) => {
     if (!mounted.current) return;
     if (result.status === 'saved') {
+      rememberRsvp();
       setPending(false);
       setError(null);
       setSentAnswer(answer);
@@ -109,6 +111,10 @@ export default function RsvpForm() {
       {error && <p className="rsvp-error" role="alert">{error}</p>}
       <fieldset className="rsvp-fields" disabled={pending}>
         <legend className="visually-hidden">Your RSVP</legend>
+        <div className="rsvp-timing" id="rsvp-timing">
+          <p><strong>Doors and social hour at {show.doors}</strong> The show starts promptly at {show.start} and runs until 10.</p>
+        </div>
+
         <div className="field-row">
           <label className="field">
             <span>First name</span>
@@ -123,10 +129,6 @@ export default function RsvpForm() {
           <span>Email</span>
           <input type="email" name="email" autoComplete="email" value={answers.email} onChange={change} required />
         </label>
-
-        <div className="rsvp-timing" id="rsvp-timing">
-          <p><strong>Doors and social hour at {show.doors}</strong> The show starts promptly at {show.start} and runs until 10.</p>
-        </div>
 
         <fieldset className="choice-group" aria-describedby="rsvp-timing">
           <legend>Will you join us?</legend>

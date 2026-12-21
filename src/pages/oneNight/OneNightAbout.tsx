@@ -1,4 +1,5 @@
 import aboutStyles from './OneNightAbout.css?inline';
+import sharemonyStill from './stills/sharemony-2026.webp';
 import OneNightLayout from './OneNightLayout';
 import EveningTimeline from './EveningTimeline';
 import { currentSharemony as show } from '../../data/currentSharemony';
@@ -53,13 +54,24 @@ export default function OneNightAbout() {
         </article>
       </section>
 
-      <section className="about-story" aria-labelledby="sharemony-heading">
-        <div className="reading">
-          <h2 id="sharemony-heading">What is a “Sharemony”?</h2>
-          <p>Besides an incredible example of wordplay, the Sharemony features not only the Seanscars, but awards from anyone who’d like to take part. To name just a few from years past:</p>
-          <ul>{PAST_AWARDS.map((a) => <li key={a}>{a}</li>)}</ul>
+      <section className="about-feature" aria-labelledby="sharemony-heading">
+        <div className="shell about-feature-grid">
+          <figure>
+            <img src={sharemonyStill} alt="A presenter stands beside a projected awards slide in front of the audience." width="1280" height="720" loading="lazy" decoding="async" />
+            <figcaption>The 2026 Award Sharemony</figcaption>
+          </figure>
+          <div className="about-story">
+            <h2 id="sharemony-heading">What is a “Sharemony”?</h2>
+            <p>The evening includes the Seanscars and awards presented by guests.</p>
+            <p>A few from years past:</p>
+            <ul>{PAST_AWARDS.map((a) => <li key={a}>{a}</li>)}</ul>
+          </div>
+        </div>
+      </section>
 
-          <h2>What are the Seanscars?</h2>
+      <section className="about-story about-category-story" aria-labelledby="about-category-heading">
+        <div className="reading">
+          <h2 id="about-category-heading">What are the Seanscars?</h2>
           <p>The Seanscars are just one show within the Sharemony, but allotted a suspicious fraction of the running time.</p>
           <p>The Seancademy gives out some of the typical awards, like Best Picture and Best Director, but the Seanscars are anything but typical. This is an award show where Vanessa Hudgens has been triple-nominated for all three of her roles in <i>The Princess Switch: Switched Again</i>, and where Mechagodzilla has been nominated for Best Supporting Actor. Plus, there are several categories unique to the Seanscars that are awarded each year, including:</p>
           <ul>{SEANSCARS_CATEGORIES.map((c) => <li key={c}>{c}</li>)}</ul>

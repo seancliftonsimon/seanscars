@@ -5,14 +5,16 @@ const STOPS = [
   { time: '6–7 p.m.', title: 'Social hour', text: `Doors open. ${show.concessions}`, firm: true },
   { time: '7–10 p.m.', title: 'Award show', text: 'Starts promptly at 7. The Seanscars, plus awards from guest presenters.', firm: true },
   { time: `${show.afterParty}`, title: 'After party', text: 'Near the theater. Details to come.', firm: false },
-  { time: 'Sunday', title: 'Goodbye brunch', text: `${show.brunchDay.replace('Sunday, ', '')}. Details to come.`, firm: false },
+  { time: show.brunchDay.replace('Sunday, ', ''), title: 'Goodbye brunch', text: 'Details to come.', firm: false },
 ];
 
 export default function EveningTimeline() {
   return (
     <ol className="timeline">
-      {STOPS.map((s) => (
+      {STOPS.map((s, index) => (
         <li key={s.title} className={s.firm ? undefined : 'tbd'}>
+          {index === 0 && <strong className="timeline-day">Saturday</strong>}
+          {index === 3 && <strong className="timeline-day">Sunday</strong>}
           <span className="timeline-dot" aria-hidden="true"></span>
           <p className="timeline-time">{s.time}</p>
           <h3>{s.title}</h3>

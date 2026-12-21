@@ -21,7 +21,6 @@ export default function OneNightRsvp() {
           <h2 id="rsvp-details-heading">You and a guest are cordially invited.</h2>
           <dl>
             <div><dt>When</dt><dd>{show.day}</dd></div>
-            <div className="arrival"><dt>Arrive</dt><dd>Social hour from {show.doors}<br />The award show starts promptly at {show.start} and ends at 10.</dd></div>
             <div><dt>Where</dt><dd>{show.venue}<br />{show.address}<br /><a className="teal-link" href={show.directions}>Get directions <span aria-hidden="true">›</span></a></dd></div>
             <div><dt>Wear</dt><dd>{show.dress}</dd></div>
             <div><dt>Reply</dt><dd>By {show.rsvpBy}</dd></div>
