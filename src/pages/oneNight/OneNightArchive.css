@@ -8,7 +8,25 @@ main{outline:none}
 .archive-year h3+p{color:var(--muted);font-weight:300;font-size:clamp(15px,1.1vw,18px);margin-top:.25rem}
 .inductees,.songs{list-style:none;margin:0;padding:0;display:grid;gap:clamp(20px,2.4vw,40px)}
 .inductees{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
-.inductees img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 25%;border-radius:4px;background:#e6eae9;box-shadow:0 12px 24px #00000022}
+/* The moving reflection sits underneath the portrait, on the metal only. */
+.gilt{
+  position:relative;isolation:isolate;overflow:hidden;padding:clamp(8px,2.6vw,14px);
+  border:1px solid #76501c;border-radius:3px;box-shadow:0 10px 20px #30200d26,inset 0 0 0 1px #ffe8a0;
+  background:linear-gradient(125deg,#64390a55,transparent 24%,#fff2a977 44%,transparent 54%,#52340744),
+    conic-gradient(from 39deg,#a67227 0 102deg,#f3cf79 102deg 180deg,#bf8d3c 180deg 282deg,#ffe193 282deg);
+}
+.gilt::before,.gilt::after{content:"";position:absolute;pointer-events:none}
+.gilt::before{inset:3px;border:1px solid #8e601c;box-shadow:0 0 0 1px #ffe39b,inset 0 0 0 1px #fff1ad,inset 0 0 0 3px #986622}
+.gilt img{position:relative;z-index:1;display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:center 25%;background:#e6eae9;box-shadow:0 0 0 1px #593508,0 0 0 2px #ffe097}
+@media(prefers-reduced-motion:no-preference){
+  .gilt.glint::after{inset:0;background:linear-gradient(115deg,transparent 33%,#fff9ce99 43%,white 49%,#fff9daaa 53%,transparent 64%);transform:translateX(-110%);animation:gilded-glint 1.25s ease-in-out .12s}
+  .inductees li:nth-child(even) .glint::after{animation-delay:.38s}
+  @keyframes gilded-glint{to{transform:translateX(110%)}}
+}
+.award-name{display:block;margin-top:.5rem;font-size:1.2rem;line-height:1.25;letter-spacing:0}
+.portrait-credits{font-size:.9rem;color:var(--muted);line-height:1.65}
+.portrait-credits summary{cursor:pointer;padding-block:12px}
+.portrait-credits ul{padding-left:1.2rem}
 .songs{grid-template-columns:repeat(2,minmax(0,1fr))}
 .video{position:relative;aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#1b2b24;box-shadow:0 12px 24px #00000022}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
