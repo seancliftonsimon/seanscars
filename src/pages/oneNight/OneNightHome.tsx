@@ -25,6 +25,7 @@ export default function OneNightHome() {
     <section className="start shell invite-section" aria-labelledby="invite-heading">
       <h2 id="invite-heading">You can't see everything…</h2>
       <p className="intro">so the Seanscars and the other awards presented at the 7th Annual Award Sharemony will help you pick which of last year’s winners to catch up on.</p>
+      <p><a className="teal-link invite-watchlist" href="#/watchlist">See how many 2026 movies you’ve seen <span aria-hidden="true">›</span></a></p>
 
       <ul className="steps guest-actions">
         <li><a className="guest-action" href="#/rsvp">

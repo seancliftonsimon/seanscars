@@ -47,6 +47,21 @@ The dedicated layout and styles are isolated from the rest of the app.
   Do not publish, merge to main, deploy Firestore rules or submit a live RSVP
   without Sean's approval.
 
+## Watchlist
+
+`/watchlist` (`OneNightWatchlist.tsx`): guests mark 2026 films Seen or Want,
+star a top five, get a random pick and make a 1080×1350 card to share. All
+of it stays in the browser (`localStorage`, `seanscars:watchlist:2026`);
+nothing is sent to Firestore.
+
+- **Film list:** `src/data/films2026.json`, best known first (US release dates
+  from Wikipedia and Box Office Mojo, Dec. 22, 2026; `released` is `""` when no
+  US date is confirmed). Add, remove or reorder freely, but never change or
+  reuse an `id`: saved lists refer to it.
+- **Rank names:** `RANKS` in `watchlist.ts`. **Card:** `watchlistCard.ts`.
+- `/vote` still uses `src/data/movies.json` (last season's films), which the
+  2026 results depend on. It does not read the watchlist yet.
+
 ## RSVP (added on this branch)
 
 `/rsvp` is now a One Night page (`OneNightRsvp.tsx`, `OneNightRsvp.css`,

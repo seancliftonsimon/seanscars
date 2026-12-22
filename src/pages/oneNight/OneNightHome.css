@@ -79,6 +79,7 @@ span.round-icon:hover{background:var(--teal)}
 .hero-facts span { display: block; }
 .invite-section { padding-block: clamp(50px, 6.2vw, 100px) clamp(52px, 6.5vw, 108px); }
 .invite-section .intro { max-width: 56ch; }
+.invite-watchlist { margin-top: 1.1rem; }
 .guest-actions { list-style: none; padding: 0; margin-bottom: 0; }
 .guest-action {
   display: block;

@@ -1,0 +1,57 @@
+/* /watchlist only. Loaded after OneNightHome.css in the same shadow root. */
+main{outline:none}
+select{font:inherit}
+.watch-summary{display:grid;grid-template-columns:1fr auto;gap:1rem 3rem;align-items:center;padding-block:clamp(32px,3.6vw,60px) clamp(24px,2.4vw,40px)}
+.watch-count{font-size:clamp(22px,1.8vw,30px);font-weight:300}
+.watch-count strong{font-size:2.4em;font-weight:700;letter-spacing:-.04em;color:var(--teal-text);font-variant-numeric:tabular-nums}
+.watch-rank{margin-top:.2rem;font-size:18px}
+progress{appearance:none;display:block;width:100%;height:8px;margin-top:1rem;border:0;border-radius:4px;overflow:hidden;background:#e1e8e5}
+progress::-webkit-progress-bar{background:#e1e8e5}
+progress::-webkit-progress-value{background:var(--teal);transition:width .25s}
+progress::-moz-progress-bar{background:var(--teal)}
+.watch-actions{display:grid;gap:.8rem;justify-items:center}
+.watch-actions .solid,.card-actions .solid{background:var(--teal-text)}
+.watch-actions .solid:hover,.card-actions .solid:hover{background:#00604e}
+.watch-pick{grid-column:1/-1;font-size:20px;line-height:1.4}
+.watch-pick:empty{display:none}
+.watch-note{grid-column:1/-1;color:var(--muted);font-size:15px;line-height:1.5}
+
+.watch-tools{display:flex;flex-wrap:wrap;gap:.8rem 1rem;align-items:center;padding-block:1rem}
+.watch-tools input,.watch-sort select,.card-name input{min-height:46px;padding:.6rem .85rem;border:1px solid #87958f;border-radius:4px;background:#fff;color:var(--ink);font-size:16px}
+.watch-tools input{flex:1 1 220px;min-width:0}
+.watch-sort{display:flex;gap:.6rem;align-items:center;font-size:15px}
+.watch-sort select:focus-visible{outline:2px solid var(--teal-text);outline-offset:2px}
+.segmented{display:flex;flex-wrap:wrap;gap:.4rem}
+.segmented button{min-height:44px;padding:.5rem .9rem;border:1px solid #b9c6c2;border-radius:4px;background:#fff;color:var(--ink);font-size:15px}
+.segmented button span{color:var(--muted);font-variant-numeric:tabular-nums}
+.segmented button:hover{border-color:var(--teal-text)}
+.segmented button[aria-pressed=true]{background:#e4f4ef;border-color:var(--teal-text);color:#00513f;font-weight:700}
+.segmented button[aria-pressed=true] span{color:inherit}
+
+.watch-empty{padding:2.5rem 0;color:var(--muted);font-size:18px}
+.films{list-style:none;margin:0;padding:0 0 clamp(48px,6vw,100px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,4vw,72px)}
+.film{display:flex;align-items:center;gap:.45rem;min-height:68px;padding:.6rem 0;border-bottom:1px solid #e6eae9}
+.film-name{flex:1;min-width:0}
+.film h3{font-size:18px;font-weight:400;line-height:1.25;letter-spacing:-.01em;overflow-wrap:anywhere}
+.film.is-seen h3{font-weight:700}
+.film-name p{margin-top:.15rem;color:var(--muted);font-size:14px}
+.mark{flex:none;min-width:64px;min-height:44px;padding:.4rem .7rem;border:1px solid #b9c6c2;border-radius:4px;background:#fff;color:var(--ink);font-size:15px}
+.mark:hover{border-color:var(--teal-text)}
+.mark[aria-pressed=true]{background:var(--teal-text);border-color:var(--teal-text);color:#fff;font-weight:700}
+.star{flex:none;width:44px;height:44px;border:0;background:none;color:#8a6113;font-size:25px;line-height:1}
+.star:disabled{opacity:.35;cursor:default}
+
+.watch-card-section{background:#f1f4f3;padding:clamp(48px,6vw,100px) 0}
+.watch-card-layout{display:grid;grid-template-columns:1fr minmax(0,420px);gap:clamp(32px,6vw,110px);align-items:center}
+.watch-card-section h2{font-size:clamp(32px,2.83vw,48px);outline:none}
+.card-intro{margin:.8rem 0 1.4rem;color:var(--muted);font-size:18px;line-height:1.5}
+.card-name{display:grid;gap:.45rem;max-width:340px;margin:1.3rem 0 1.6rem;font-size:15px;font-weight:700}
+.card-name input{font-weight:400}
+.card-actions{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;align-items:center;min-height:50px}
+.card-actions+p{margin-top:.8rem;line-height:1.5}
+.card-preview{width:100%;background:#007560;border-radius:4px;overflow:hidden;box-shadow:0 14px 40px #10302830}
+.card-preview img{display:block;width:100%;height:auto}
+
+@media(max-width:900px){.films{grid-template-columns:1fr}.watch-card-layout{grid-template-columns:1fr;gap:2.2rem}.card-preview{max-width:420px}}
+@media(max-width:650px){.watch-summary{grid-template-columns:1fr}.watch-actions{display:flex;flex-wrap:wrap;gap:.8rem 1.4rem;align-items:center}.film h3{font-size:17px}.mark{min-width:58px;padding-inline:.5rem}.star{width:38px}.watch-tools input{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){progress::-webkit-progress-value{transition:none}}

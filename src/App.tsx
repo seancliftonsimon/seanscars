@@ -6,6 +6,7 @@ import OneNightRsvp from './pages/oneNight/OneNightRsvp';
 import OneNightAbout from './pages/oneNight/OneNightAbout';
 import OneNightHallOfFame from './pages/oneNight/OneNightHallOfFame';
 import OneNightSongs from './pages/oneNight/OneNightSongs';
+import OneNightWatchlist from './pages/oneNight/OneNightWatchlist';
 import Videos from './pages/Videos';
 import NomineesGuide from './pages/NomineesGuide';
 import Vote from './pages/Vote/Vote';
@@ -31,6 +32,7 @@ function getPageTitle(pathname: string): string {
   if (pathname === '/info') return 'About | The 2027 Seanscars';
   if (pathname === '/hall-of-fame') return 'Hall of Fame | The Seanscars';
   if (pathname === '/media') return 'Past songs | The Seanscars';
+  if (pathname === '/watchlist') return 'Your 2026 watchlist | The 2027 Seanscars';
   if (pathname === '/videos') return '2026 Award Sharemony Videos';
   if (pathname === '/nominees') return `Adam Awards | ${BASE_TITLE}`;
   if (pathname === '/vote' || pathname === '/voting') return `Vote | ${BASE_TITLE}`;
@@ -60,6 +62,7 @@ function AppContent() {
   if (location.pathname === '/info') return <OneNightAbout />;
   if (location.pathname === '/hall-of-fame') return <OneNightHallOfFame />;
   if (location.pathname === '/media') return <OneNightSongs />;
+  if (location.pathname === '/watchlist') return <OneNightWatchlist />;
 
   return (
     <div className="app">
