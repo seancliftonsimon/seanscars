@@ -1,10 +1,16 @@
 import filmsData from '../../data/films2026.json';
 
-/** Guests' 2026 watchlist. It lives only in this browser's localStorage. */
+/** Guests' 2026 watchlist. It lives in this browser's localStorage; getting the card also sends the picks (services/watchlistSubmit.ts). */
 /** `released` is the US date, or '' when there isn't a confirmed one. */
 export type WatchFilm = { id: string; title: string; released: string; genre: string };
-/** `page` is the next review page to look at; `done` means they finished or skipped to the end. */
-export type Watchlist = { seen: string[]; want: string[]; name: string; page: number; done: boolean };
+/**
+ * `page` is the next review page to look at; `done` means they finished or skipped to the end.
+ * `sendId` is their record in Firestore, `sent` that it has been saved there, and `unsent` that later changes haven't been.
+ */
+export type Watchlist = {
+  seen: string[]; want: string[]; name: string; email: string; page: number; done: boolean;
+  sendId: string; sent: boolean; unsent: boolean;
+};
 export type SortKey = 'featured' | 'title' | 'newest';
 export type FilterKey = 'all' | 'seen' | 'want' | 'unmarked';
 
@@ -15,7 +21,8 @@ export const PAGE_COUNT = Math.ceil(FILMS.length / PAGE_SIZE);
 /** This many "None on this page" taps in a row and we offer the way out. */
 export const NONE_LIMIT = 3;
 export const STORAGE_KEY = 'seanscars:watchlist:2026';
-export const EMPTY: Watchlist = { seen: [], want: [], name: '', page: 0, done: false };
+export const NAME_LIMIT = 40;
+export const EMPTY: Watchlist = { seen: [], want: [], name: '', email: '', page: 0, done: false, sendId: '', sent: false, unsent: false };
 
 const known = new Set(FILMS.map((f) => f.id));
 const without = (ids: string[], id: string) => ids.filter((x) => x !== id);
@@ -35,9 +42,13 @@ export function parseWatchlist(raw: string | null): Watchlist {
   return {
     seen,
     want: ids(saved.want).filter((id) => !seen.includes(id)),
-    name: typeof saved.name === 'string' ? saved.name.slice(0, 30) : '',
+    name: typeof saved.name === 'string' ? saved.name.slice(0, NAME_LIMIT) : '',
+    email: typeof saved.email === 'string' ? saved.email.slice(0, 200) : '',
     page: Number.isInteger(saved.page) ? Math.min(Math.max(saved.page as number, 0), PAGE_COUNT) : 0,
     done: saved.done === true,
+    sendId: typeof saved.sendId === 'string' ? saved.sendId : '',
+    sent: saved.sent === true && typeof saved.sendId === 'string' && saved.sendId !== '',
+    unsent: saved.unsent === true,
   };
 }
 

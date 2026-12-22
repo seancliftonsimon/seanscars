@@ -296,6 +296,19 @@ export interface Rsvp {
   matchedPersonId?: string;
 }
 
+/* ---------- watchlists/{id} (sent by guests from /watchlist) ---------- */
+
+/** Anyone can write these, so read them through logic/guestPicks. */
+export interface GuestWatchlist {
+  name: string;
+  email: string;
+  seen: string[];
+  want: string[];
+  source: string;
+  seasonHint: string;
+  updatedAt: Timestamp | null;
+}
+
 /* ---------- showConfigs/{timerDocId} (owned by the timer) ---------- */
 
 export type TimerSegmentType = 'live' | 'pretape' | 'intermission';

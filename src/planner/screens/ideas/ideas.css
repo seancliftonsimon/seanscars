@@ -6,3 +6,7 @@
 .pl-film-tools label { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .pl-film-diary { display: grid; gap: .35rem; margin-top: .35rem; }
 .pl-film-review { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 66ch; margin: .5rem 0 0; }
+.pl-picks th[scope="row"] { font-weight: 600; text-align: left; text-transform: none; letter-spacing: 0; color: inherit; }
+.pl-picks :is(th, td) > .pl-small { display: block; font-weight: 400; }
+.pl-picks td { min-width: 6.5rem; vertical-align: top; }
+.pl-picks meter { width: 5rem; height: 0.75rem; vertical-align: middle; }

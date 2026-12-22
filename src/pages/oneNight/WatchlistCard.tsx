@@ -1,9 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
 import { cardAlt, drawCard, type CardKind } from './watchlistCard';
 import type { Watchlist } from './watchlist';
+import WatchlistSendForm from './WatchlistSendForm';
 
-/** The shareable picture: a live preview, then Share (where the device can) or Save. */
-export default function WatchlistCard({ list, onName }: { list: Watchlist; onName: (name: string) => void }) {
+interface Props {
+  list: Watchlist;
+  onSend: (name: string, email: string) => Promise<boolean>;
+}
+
+/** The shareable picture: name first, then a live preview to Share (where the device can) or Save. */
+export default function WatchlistCard({ list, onSend }: Props) {
+  // Until the picks are sent; `skipped` covers a send that failed, for this visit only.
+  const [skipped, setSkipped] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const locked = !list.sent && !skipped;
   const [kind, setKind] = useState<CardKind>('seen');
   const [image, setImage] = useState<{ url: string; file: File } | null>(null);
   const [message, setMessage] = useState('');
@@ -56,23 +66,26 @@ export default function WatchlistCard({ list, onName }: { list: Watchlist; onNam
     <div className="shell watch-card-layout">
       <div>
         <h2 id="card-heading" tabIndex={-1}>Your card</h2>
-        <p className="card-intro">Every movie on your list, in one picture to keep or send.</p>
+        <p className="card-intro">{locked ? 'Tell us who you are, and it’s yours to keep or send.' : 'Every movie on your list, in one picture to keep or send.'}</p>
+        {locked || editing ? <WatchlistSendForm name={list.name} email={list.email} onSkip={() => { setSkipped(true); setEditing(false); }} onSend={async (name, email) => {
+          const ok = await onSend(name, email);
+          if (ok) setEditing(false);
+          return ok;
+        }} /> : <>
         <div className="segmented" role="group" aria-label="Card">
           <button type="button" aria-pressed={kind === 'seen'} onClick={() => setKind('seen')}>What I’ve seen</button>
           <button type="button" aria-pressed={kind === 'want'} onClick={() => setKind('want')}>My watchlist</button>
         </div>
-        <label className="card-name">
-          <span>First name (optional)</span>
-          <input type="text" maxLength={30} autoComplete="given-name" value={list.name} onChange={(e) => onName(e.target.value)} />
-        </label>
         <div className="card-actions">
           {canShare && <button className="solid" type="button" onClick={share}>Share card</button>}
           {image && <a className={canShare ? 'teal-link' : 'solid'} href={image.url} download={image.file.name}>Save image</a>}
         </div>
         <p role="status">{message}</p>
+        <button className="text-button" type="button" onClick={() => setEditing(true)}>{list.sent ? 'Change name or email' : 'Send your picks'}</button>
+        </>}
       </div>
-      <div className="card-preview">
-        {image && <img src={image.url} alt={cardAlt(list, kind)} />}
+      <div className={locked ? 'card-preview card-preview--locked' : 'card-preview'}>
+        {image && <img src={image.url} alt={locked ? '' : cardAlt(list, kind)} />}
       </div>
     </div>
   </section>;

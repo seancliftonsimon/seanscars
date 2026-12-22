@@ -65,6 +65,7 @@ const GO: SearchItem[] = [
   ['File new RSVPs', '/plan/guests?view=replies', 'rsvp inbox replies'],
   ['Who hasn’t replied', '/plan/guests?view=waiting', 'chase nudge reminders'],
   ['Final numbers', '/plan/guests?view=final', 'headcount brunch lock'],
+  ['Guest picks', '/plan/ideas?view=guests', 'watchlist seen want films programming'],
   ['Door list', '/plan/guests/door', 'check-in print'],
   ['Show: run of show', '/plan/show', 'clock timeline segments runtime'],
   ['Show-week checklist', '/plan/show/ready', 'readiness ready'],

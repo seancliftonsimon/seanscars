@@ -1,6 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+
+const send = vi.hoisted(() => vi.fn<(id: string, picks: unknown) => Promise<boolean>>());
+vi.mock('../../services/watchlistSubmit', () => ({ newPicksId: () => 'mine', sendPicks: send }));
+
 import OneNightWatchlist from './OneNightWatchlist';
 import { cardAlt, cardContent, toColumns, wrap } from './watchlistCard';
 import {
@@ -83,6 +87,7 @@ describe('card', () => {
 describe('page', () => {
   beforeEach(() => {
     localStorage.clear();
+    send.mockReset().mockResolvedValue(true);
     vi.stubGlobal('scrollTo', vi.fn());
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(() => {});
@@ -154,6 +159,43 @@ describe('page', () => {
     await tap('Finish');
     expect(saved()).toMatchObject({ done: true, page: PAGE_COUNT });
     expect(root().textContent).toContain('You’ve seen 1 movie from 2026!');
+    expect(root().querySelectorAll('.watch-genres .orbs i')).toHaveLength(1);
+  });
+
+  const enter = (name: string, value: string) => fireEvent.change(root().querySelector(`input[name=${name}]`)!, { target: { value } });
+  const finished = () => localStorage.setItem(STORAGE_KEY, JSON.stringify({ seen: [a], want: [b], page: 1, done: true }));
+
+  it('unlocks the card once the name and picks are sent, email optional', async () => {
+    finished();
+    render(<OneNightWatchlist />);
+    enter('name', '  ');
+    await tap('Get your card');
+    expect(send).not.toHaveBeenCalled();
+    enter('name', ' Pat ');
+    await tap('Get your card');
+    await tap('Change name or email');
+    expect(send).toHaveBeenCalledWith('mine', expect.objectContaining({ name: 'Pat', email: '', seen: [a], want: [b] }));
+    expect(saved()).toMatchObject({ name: 'Pat', sendId: 'mine', sent: true, unsent: false });
+  });
+
+  it('still gives the card when sending fails', async () => {
+    send.mockResolvedValue(false);
+    finished();
+    render(<OneNightWatchlist />);
+    enter('name', 'Pat');
+    await tap('Get your card');
+    await tap('Get my card anyway');
+    await tap('My watchlist');
+    expect(saved().sent).toBe(false);
+  });
+
+  it('sends later changes to the same record', async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ seen: [a], name: 'Pat', done: true, sendId: 'mine', sent: true }));
+    render(<OneNightWatchlist />);
+    fireEvent.click(await button(`Seen: ${FILMS[1].title}`));
+    expect(saved().unsent).toBe(true);
+    await waitFor(() => expect(saved().unsent).toBe(false), { timeout: 4000 });
+    expect(send).toHaveBeenCalledExactlyOnceWith('mine', expect.objectContaining({ seen: [a, b] }));
   });
 
   it('says so when the browser blocks storage', async () => {
