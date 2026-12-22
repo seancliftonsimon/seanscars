@@ -51,7 +51,7 @@ The dedicated layout and styles are isolated from the rest of the app.
 
 `/watchlist` (`OneNightWatchlist.tsx`): guests mark 2026 films Seen or Want to
 see, eight to a page (`WatchlistReview.tsx`; three "None on this page" taps in a
-row offer to skip to the end). They finish on a count, a genre breakdown and a
+row offer to skip to the end). They finish on a count, a genre chart (one orb per film) and a
 card (`watchlistCard.ts`) that lists every film, growing as tall as it needs. All
 of it stays in the browser (`localStorage`, `seanscars:watchlist:2026`); nothing
 is sent to Firestore.

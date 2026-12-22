@@ -154,6 +154,7 @@ describe('page', () => {
     await tap('Finish');
     expect(saved()).toMatchObject({ done: true, page: PAGE_COUNT });
     expect(root().textContent).toContain('You’ve seen 1 movie from 2026!');
+    expect(root().querySelectorAll('.watch-genres .orbs i')).toHaveLength(1);
   });
 
   it('says so when the browser blocks storage', async () => {

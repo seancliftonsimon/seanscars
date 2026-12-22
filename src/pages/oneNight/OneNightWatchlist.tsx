@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import watchlistStyles from './OneNightWatchlist.css?inline';
 import OneNightLayout from './OneNightLayout';
 import WatchlistCard from './WatchlistCard';
@@ -22,6 +22,7 @@ export default function OneNightWatchlist() {
 
   const seenCount = list.seen.length;
   const wantCount = list.want.length;
+  const genres = byGenre(list.seen);
   const summaryRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     if (justDone) summaryRef.current?.focus({ preventScroll: true });
@@ -72,8 +73,12 @@ export default function OneNightWatchlist() {
         <h2 id="summary-heading" ref={summaryRef} tabIndex={-1}>{seenCount
           ? <>You’ve seen <strong>{seenCount}</strong> {seenCount === 1 ? 'movie' : 'movies'} from 2026!</>
           : 'Your 2026 movie year starts now.'}</h2>
-        {seenCount > 0 && <ul className="watch-genres" aria-label="By genre">
-          {byGenre(list.seen).map((g) => <li key={g.genre}><b>{g.films.length}</b> {g.genre}</li>)}
+        {/* One orb per movie, on the same column grid in every row, so row lengths compare. */}
+        {seenCount > 0 && <ul className="watch-genres" aria-label="By genre" style={{ '--most': genres[0].films.length } as CSSProperties}>
+          {genres.map((g, row) => <li key={g.genre}>
+            <span>{g.genre}</span> <b>{g.films.length}</b>
+            <div className="orbs" aria-hidden="true">{g.films.map((f, i) => <i key={f.id} title={f.title} style={{ animationDelay: `${row * 0.06 + i * 0.03}s` }} />)}</div>
+          </li>)}
         </ul>}
         {wantCount > 0 && <p className="watch-next">{seenCount ? 'And ' : ''}<b>{wantCount}</b> {wantCount === 1 ? 'movie' : 'movies'} on your watchlist.</p>}
         {seenCount + wantCount > 0 && <a className="solid watch-cta" href="#card-heading">Get your card</a>}
