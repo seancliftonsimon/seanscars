@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import watchlistStyles from './OneNightWatchlist.css?inline';
 import OneNightLayout from './OneNightLayout';
 import WatchlistCard from './WatchlistCard';
@@ -6,11 +6,11 @@ import WatchlistFilm from './WatchlistFilm';
 import WatchlistReview from './WatchlistReview';
 import { useWatchlist } from './useWatchlist';
 import {
-  FILMS, PAGE_COUNT, pickFilm, rankFor, visibleFilms,
+  FILMS, PAGE_COUNT, byGenre, pickFilm, visibleFilms,
   type FilterKey, type SortKey, type WatchFilm,
 } from './watchlist';
 
-/** /watchlist: check off 2026's movies, keep a wishlist, share a card. Saved on this device only. */
+/** /watchlist: mark 2026's movies seen or want to see, then get a card listing them. Saved on this device only. */
 export default function OneNightWatchlist() {
   const { list, change, saveFailed } = useWatchlist();
   const [reviewing, setReviewing] = useState(!list.done);
@@ -19,6 +19,13 @@ export default function OneNightWatchlist() {
   const [sort, setSort] = useState<SortKey>('featured');
   const [query, setQuery] = useState('');
   const [pick, setPick] = useState<WatchFilm | null>(null);
+
+  const seenCount = list.seen.length;
+  const wantCount = list.want.length;
+  const summaryRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (justDone) summaryRef.current?.focus({ preventScroll: true });
+  }, [justDone]);
 
   const films = visibleFilms(FILMS, list, filter, sort, query);
   const filters: { key: FilterKey; label: string; count: number }[] = [
@@ -31,7 +38,6 @@ export default function OneNightWatchlist() {
   function finish() {
     setReviewing(false);
     setJustDone(true);
-    setFilter(list.seen.length ? 'seen' : 'all');
     window.scrollTo(0, 0);
   }
 
@@ -51,7 +57,7 @@ export default function OneNightWatchlist() {
       <div className="shell hero-content">
         <div className="hero-message">
           <h1>Your 2026 watchlist.</h1>
-          <p>Check off what you’ve seen. Save what you haven’t.</p>
+          <p>Track the 2026 films you’ve seen and make a custom awards season watchlist!</p>
         </div>
       </div>
     </div>
@@ -61,31 +67,33 @@ export default function OneNightWatchlist() {
         <WatchlistReview list={list} change={change} onDone={finish} onFullList={() => { setReviewing(false); window.scrollTo(0, 0); }} />
         <div className="shell review-note">{savedNote}</div>
       </> : <>
-      <section className="shell watch-summary" aria-label="Your progress">
-        {justDone && <div className="watch-done" role="status">
-          <h2>That’s a wrap.</h2>
-          <p>{list.seen.length ? 'Star your five favorites below, then get your card.' : 'Nothing seen yet? Pick one below and get started.'}</p>
-        </div>}
-        <div>
-          <p className="watch-count"><strong>{list.seen.length}</strong> of {FILMS.length} seen</p>
-          <p className="watch-rank">Your rank: <b>{rankFor(list.seen.length)}</b></p>
-          <progress max={FILMS.length} value={list.seen.length} aria-label="Movies seen" />
-        </div>
+      <section className="shell watch-summary" aria-labelledby="summary-heading">
+        {justDone && seenCount > 0 && <div className="confetti" aria-hidden="true">{Array.from({ length: 28 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i % 7) * 0.12}s` }} />)}</div>}
+        <h2 id="summary-heading" ref={summaryRef} tabIndex={-1}>{seenCount
+          ? <>You’ve seen <strong>{seenCount}</strong> {seenCount === 1 ? 'movie' : 'movies'} from 2026!</>
+          : 'Your 2026 movie year starts now.'}</h2>
+        {seenCount > 0 && <ul className="watch-genres" aria-label="By genre">
+          {byGenre(list.seen).map((g) => <li key={g.genre}><b>{g.films.length}</b> {g.genre}</li>)}
+        </ul>}
+        {wantCount > 0 && <p className="watch-next">{seenCount ? 'And ' : ''}<b>{wantCount}</b> {wantCount === 1 ? 'movie' : 'movies'} on your watchlist.</p>}
+        {seenCount + wantCount > 0 && <a className="solid watch-cta" href="#card-heading">Get your card</a>}
         <div className="watch-actions">
-          <button className="solid" type="button" onClick={() => setPick(pickFilm(FILMS, list, pick?.id))}>Pick one for me</button>
           <button className="text-button" type="button" onClick={review}>{list.page >= PAGE_COUNT ? 'Review again' : list.page ? 'Keep reviewing' : 'Go page by page'}</button>
-          <a className="teal-link" href="#card-heading">Get your card <span aria-hidden="true">›</span></a>
+          <button className="text-button" type="button" onClick={() => setPick(pickFilm(FILMS, list, pick?.id))}>Pick a movie for tonight</button>
         </div>
         <p className="watch-pick" role="status">{pick && <>Tonight’s movie: <b>{pick.title}</b></>}</p>
         {savedNote}
       </section>
 
-      <section className="shell" aria-label="Movies">
+      {seenCount + wantCount > 0 && <WatchlistCard list={list} onName={(name) => change({ ...list, name })} />}
+
+      <section className="shell watch-list" aria-labelledby="list-heading">
+        <h2 id="list-heading">All movies</h2>
         <div className="watch-tools">
           <input type="search" aria-label="Search movies" placeholder="Search movies" value={query} onChange={(e) => setQuery(e.target.value)} />
           <label className="watch-sort"><span>Sort by</span>
             <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
-              <option value="featured">Best known</option>
+              <option value="featured">Featured</option>
               <option value="title">Title</option>
               <option value="newest">Newest</option>
             </select>
@@ -97,11 +105,10 @@ export default function OneNightWatchlist() {
 
         {films.length === 0 && <p className="watch-empty">{query ? `No movies match “${query}” here.` : 'Nothing here yet.'}</p>}
         <ul className="films">
-          {films.map((f) => <WatchlistFilm key={f.id} film={f} list={list} change={change} stars />)}
+          {films.map((f) => <WatchlistFilm key={f.id} film={f} list={list} change={change} />)}
         </ul>
       </section>
 
-      <WatchlistCard list={list} onName={(name) => change({ ...list, name })} />
       </>}
     </main>
   </OneNightLayout>;

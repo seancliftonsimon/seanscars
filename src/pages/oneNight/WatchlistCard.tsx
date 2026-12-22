@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CARD_HEIGHT, CARD_WIDTH, cardAlt, drawCard, type CardKind } from './watchlistCard';
+import { cardAlt, drawCard, type CardKind } from './watchlistCard';
 import type { Watchlist } from './watchlist';
 
 /** The shareable picture: a live preview, then Share (where the device can) or Save. */
@@ -19,7 +19,7 @@ export default function WatchlistCard({ list, onName }: { list: Watchlist; onNam
         if (!blob || stale) return;
         setImage({
           url: URL.createObjectURL(blob),
-          file: new File([blob], kind === 'seen' ? 'my-2026-in-movies.png' : 'my-2026-wishlist.png', { type: 'image/png' }),
+          file: new File([blob], kind === 'seen' ? 'my-2026-in-movies.png' : 'my-2026-watchlist.png', { type: 'image/png' }),
         });
       }, 'image/png');
     }, 200);
@@ -55,11 +55,11 @@ export default function WatchlistCard({ list, onName }: { list: Watchlist; onNam
   return <section className="watch-card-section" aria-labelledby="card-heading">
     <div className="shell watch-card-layout">
       <div>
-        <h2 id="card-heading" tabIndex={-1}>Share your card</h2>
-        <p className="card-intro">Star up to five favorites and they’ll appear on your card.</p>
+        <h2 id="card-heading" tabIndex={-1}>Your card</h2>
+        <p className="card-intro">Every movie on your list, in one picture to keep or send.</p>
         <div className="segmented" role="group" aria-label="Card">
           <button type="button" aria-pressed={kind === 'seen'} onClick={() => setKind('seen')}>What I’ve seen</button>
-          <button type="button" aria-pressed={kind === 'want'} onClick={() => setKind('want')}>My wishlist</button>
+          <button type="button" aria-pressed={kind === 'want'} onClick={() => setKind('want')}>My watchlist</button>
         </div>
         <label className="card-name">
           <span>First name (optional)</span>
@@ -71,8 +71,8 @@ export default function WatchlistCard({ list, onName }: { list: Watchlist; onNam
         </div>
         <p role="status">{message}</p>
       </div>
-      <div className="card-preview" style={{ aspectRatio: `${CARD_WIDTH} / ${CARD_HEIGHT}` }}>
-        {image && <img src={image.url} alt={cardAlt(list, kind)} width={CARD_WIDTH} height={CARD_HEIGHT} />}
+      <div className="card-preview">
+        {image && <img src={image.url} alt={cardAlt(list, kind)} />}
       </div>
     </div>
   </section>;

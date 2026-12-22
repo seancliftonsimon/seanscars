@@ -2,18 +2,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import OneNightWatchlist from './OneNightWatchlist';
-import { cardAlt, cardContent } from './watchlistCard';
+import { cardAlt, cardContent, toColumns, wrap } from './watchlistCard';
 import {
-  EMPTY, FILMS, PAGE_COUNT, STORAGE_KEY, parseWatchlist, pickFilm, rankFor, toggleSeen, toggleTop, toggleWant, visibleFilms,
+  EMPTY, FILMS, PAGE_COUNT, STORAGE_KEY, byGenre, parseWatchlist, pickFilm, toggleSeen, toggleWant, visibleFilms,
 } from './watchlist';
 
-const [a, b, c, d, e, f] = FILMS.map((film) => film.id);
+const [a, b, c] = FILMS.map((film) => film.id);
 
 describe('film list', () => {
   it('has unique ids and titles, and dates in 2026 or none', () => {
     expect(new Set(FILMS.map((x) => x.id)).size).toBe(FILMS.length);
     expect(new Set(FILMS.map((x) => x.title)).size).toBe(FILMS.length);
     for (const film of FILMS) expect(film.released).toMatch(/^(2026-\d{2}-\d{2})?$/);
+    for (const film of FILMS) expect(film.genre).toBeTruthy();
   });
 });
 
@@ -25,19 +26,11 @@ describe('watchlist rules', () => {
     expect(toggleWant(seen, a)).toMatchObject({ seen: [], want: [a] });
   });
 
-  it('stars only seen films, five at most, and unstars an unseen one', () => {
-    expect(toggleTop(EMPTY, a).top).toEqual([]);
-    let list = [a, b, c, d, e, f].reduce(toggleSeen, EMPTY);
-    list = [a, b, c, d, e, f].reduce(toggleTop, list);
-    expect(list.top).toEqual([a, b, c, d, e]);
-    expect(toggleSeen(list, b).top).toEqual([a, c, d, e]);
-  });
-
   it('survives damaged or outdated saves', () => {
     expect(parseWatchlist('{oops')).toEqual(EMPTY);
     expect(parseWatchlist('[]')).toEqual(EMPTY);
     expect(parseWatchlist(JSON.stringify({ seen: [a, a, 'gone', 3], want: [a, b], top: [b, a], name: 7 })))
-      .toEqual({ ...EMPTY, seen: [a], want: [b], top: [a] });
+      .toEqual({ ...EMPTY, seen: [a], want: [b] });
     expect(parseWatchlist(JSON.stringify({ page: 999 })).page).toBe(PAGE_COUNT);
     expect(parseWatchlist(JSON.stringify({ page: -2.5 })).page).toBe(0);
   });
@@ -56,14 +49,34 @@ describe('watchlist rules', () => {
 });
 
 describe('card', () => {
-  it('describes the seen card and shortens a long wishlist', () => {
-    const seen = { ...EMPTY, seen: [a, b], top: [b], name: ' Pat ' };
-    expect(cardAlt(seen, 'seen')).toBe(
-      `Pat’s 2026 in movies: 2 of ${FILMS.length} movies seen. Rank: ${rankFor(2)}. My favorite: ${FILMS[1].title}.`,
+  it('names every film, grouped by genre', () => {
+    const all = FILMS.map((x) => x.id);
+    for (const kind of ['seen', 'want'] as const) {
+      const groups = cardContent({ ...EMPTY, [kind]: all }, kind).groups;
+      expect(groups.flatMap((g) => g.films)).toHaveLength(FILMS.length);
+      expect(groups.map((g) => g.films.length)).toEqual(groups.map((g) => g.films.length).sort((x, y) => y - x));
+    }
+    expect(byGenre([])).toEqual([]);
+    expect(cardAlt({ ...EMPTY, seen: [a], name: ' Pat ' }, 'seen')).toBe(
+      `Pat’s 2026 in movies: 1 movie seen. ${FILMS[0].genre}: ${FILMS[0].title}.`,
     );
-    const want = cardContent({ ...EMPTY, want: FILMS.slice(0, 11).map((x) => x.id) }, 'want');
-    expect(want.films).toHaveLength(7);
-    expect(want.more).toBe(4);
+  });
+
+  it('wraps long titles without losing words', () => {
+    const title = 'Teenage Sex and Death at Camp Miasma';
+    const lines = wrap(title, 12, (text) => text.length);
+    expect(lines.length).toBeGreaterThan(2);
+    expect(lines.join(' ')).toBe(title);
+  });
+
+  it('keeps every block in order, within the columns, and no heading stranded', () => {
+    const blocks = Array.from({ length: 40 }, (_, i) => ({ heading: i % 9 === 0, lines: [String(i)], height: i % 9 === 0 ? 60 : 30 }));
+    for (const count of [1, 2, 3]) {
+      const columns = toColumns(blocks, count);
+      expect(columns.length).toBeLessThanOrEqual(count);
+      expect(columns.flat()).toEqual(blocks);
+      for (const column of columns) expect(column.at(-1)!.heading).toBe(false);
+    }
   });
 });
 
@@ -116,7 +129,7 @@ describe('page', () => {
     expect(heading()).toBe(`Page 4 of ${PAGE_COUNT}`);
     for (let i = 0; i < 3; i++) await tap('None on this page');
     await tap('Skip to the end');
-    expect(root().textContent).toContain('That’s a wrap.');
+    expect(root().textContent).toContain('Your 2026 movie year starts now.');
     expect(saved()).toMatchObject({ done: true, page: 6 });
     await tap('Keep reviewing');
     expect(heading()).toBe(`Page 7 of ${PAGE_COUNT}`);
@@ -140,7 +153,7 @@ describe('page', () => {
     expect(heading()).toBe(`Page ${PAGE_COUNT} of ${PAGE_COUNT}`);
     await tap('Finish');
     expect(saved()).toMatchObject({ done: true, page: PAGE_COUNT });
-    expect(root().textContent).toContain('Star your five favorites');
+    expect(root().textContent).toContain('You’ve seen 1 movie from 2026!');
   });
 
   it('says so when the browser blocks storage', async () => {
