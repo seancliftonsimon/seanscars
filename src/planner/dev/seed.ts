@@ -6,6 +6,8 @@
  * Scenarios: empty, fresh, lists, invites (default), production, showweek, after.
  */
 
+import films2026 from '../../data/films2026.json';
+
 export interface SeedDoc {
   path: string;
   data: Record<string, unknown>;
@@ -188,6 +190,17 @@ export function seedFor(name: string, ts: MakeTs): SeedDoc[] {
       status, plusOnes, brunch: status === 'confirmed' && i % 2 === 0, rsvpIds: [], ...extra,
       ...(i === 9 ? { notes: 'Ask about the piano' } : {}),
     });
+  }
+
+  /* ---------- guest watchlists (from /watchlist) ---------- */
+  if (sc.rsvps) {
+    ['Gus Halloran', 'Lena Moreau', 'Marlow Testa', 'Nora Vasquez', 'Pia Delacroix'].forEach((name, i) =>
+      put(`watchlists/w${i + 1}`, {
+        name, ...(i % 2 ? {} : { email: `${name.split(' ')[0].toLowerCase()}@example.com` }),
+        seen: films2026.filter((_, n) => n < 60 && (n * 7 + i * 5) % (n < 12 ? 3 : 6) < 2).map((f) => f.id),
+        want: films2026.filter((_, n) => n < 60 && (n * 7 + i * 5) % (n < 12 ? 3 : 6) === 2).map((f) => f.id),
+        source: 'site', seasonHint: '2027', updatedAt: stamp(-i),
+      }));
   }
 
   /* ---------- RSVPs (public form, unprocessed) ---------- */

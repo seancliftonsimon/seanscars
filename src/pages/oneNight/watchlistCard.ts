@@ -8,7 +8,9 @@ const MIN_HEIGHT = 1350;
 const MARGIN = 80;
 const INNER = CARD_WIDTH - MARGIN * 2;
 const GAP = 36;
-const LIST_TOP = 590;
+const CHART_TOP = 570;
+const CHART_ROW = 46;
+const CHART_LABEL = 270;
 const FOOTER = 150;
 const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
 
@@ -91,7 +93,8 @@ export function drawCard(canvas: HTMLCanvasElement, list: Watchlist, kind: CardK
   ]);
   const columns = toColumns(blocks, columnCount);
   const listHeight = Math.max(...columns.map((column) => column.reduce((sum, b) => sum + b.height, 0)));
-  const height = Math.max(MIN_HEIGHT, LIST_TOP + listHeight + FOOTER);
+  const listTop = CHART_TOP + c.groups.length * CHART_ROW + 60;
+  const height = Math.max(MIN_HEIGHT, listTop + listHeight + FOOTER);
 
   // Resizing clears the canvas and its settings, so it comes before any drawing.
   canvas.width = CARD_WIDTH;
@@ -127,9 +130,32 @@ export function drawCard(canvas: HTMLCanvasElement, list: Watchlist, kind: CardK
   font(300, 56);
   ctx.fillText(c.caption, MARGIN + countWidth + 22, 465);
 
+  // The same chart as the page: one orb per film, on one scale for every row.
+  const most = c.groups[0]?.films.length ?? 1;
+  const orb = Math.min(CHART_ROW - 6, (INNER - CHART_LABEL) / most);
+  c.groups.forEach((g, row) => {
+    const middleY = CHART_TOP + row * CHART_ROW;
+    ctx.fillStyle = '#fff';
+    font(400, 30);
+    ctx.fillText(g.genre, MARGIN, middleY + 10);
+    font(700, 32);
+    ctx.textAlign = 'right';
+    ctx.fillText(String(g.films.length), MARGIN + CHART_LABEL - 24, middleY + 11);
+    ctx.textAlign = 'left';
+    const shine = ctx.createLinearGradient(0, middleY - orb / 2, 0, middleY + orb / 2);
+    shine.addColorStop(0, '#fff');
+    shine.addColorStop(1, kind === 'seen' ? '#6bc6b5' : '#e9a83a');
+    ctx.fillStyle = shine;
+    for (let n = 0; n < g.films.length; n++) {
+      ctx.beginPath();
+      ctx.arc(MARGIN + CHART_LABEL + (n + 0.5) * orb, middleY, orb * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  });
+
   columns.forEach((column, i) => {
     const x = MARGIN + i * (width + GAP);
-    let y = LIST_TOP;
+    let y = listTop;
     for (const [n, block] of column.entries()) {
       // Space above a heading, except at the top of a column.
       if (block.heading && n) y += size * 0.7;

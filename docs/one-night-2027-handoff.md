@@ -52,10 +52,20 @@ The dedicated layout and styles are isolated from the rest of the app.
 `/watchlist` (`OneNightWatchlist.tsx`): guests mark 2026 films Seen or Want to
 see, eight to a page (`WatchlistReview.tsx`; three "None on this page" taps in a
 row offer to skip to the end). They finish on a count, a genre chart (one orb per film) and a
-card (`watchlistCard.ts`) that lists every film, growing as tall as it needs. All
-of it stays in the browser (`localStorage`, `seanscars:watchlist:2026`); nothing
-is sent to Firestore.
+card (`watchlistCard.ts`) with the same chart and every film, growing as tall as
+it needs. The list lives in the browser (`localStorage`,
+`seanscars:watchlist:2026`). `WatchlistPromo.tsx` advertises it on the homepage.
 
+- **Sending:** the card asks for a name (email optional) and saves the picks to
+  Firestore `watchlists/{id}` (`src/services/watchlistSubmit.ts`), one record per
+  browser. Later changes update that record. If a send fails, the guest can still
+  take the card.
+- **Review:** planner → Ideas → Guest picks (`GuestPicksView.tsx`,
+  `logic/guestPicks.ts`).
+- **Rules:** `watchlists` must be in the live Firestore rules (`firestore.rules`
+  has it) or every send is refused. Like `rsvps`, it is readable by anyone with
+  the project config; Sean chose this on Dec. 22, 2026. Deleting a record is done
+  in the Firebase console.
 - **Film list:** `src/data/films2026.json`. Add, remove or reorder freely, but
   never change or reuse an `id`: saved lists refer to it. `released` is the US
   date, or `""` when none is confirmed. Each film has one main `genre`.

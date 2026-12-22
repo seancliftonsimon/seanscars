@@ -5,14 +5,16 @@ import WatchlistCard from './WatchlistCard';
 import WatchlistFilm from './WatchlistFilm';
 import WatchlistReview from './WatchlistReview';
 import { useWatchlist } from './useWatchlist';
+import { newPicksId, sendPicks } from '../../services/watchlistSubmit';
 import {
   FILMS, PAGE_COUNT, byGenre, pickFilm, visibleFilms,
-  type FilterKey, type SortKey, type WatchFilm,
+  type FilterKey, type SortKey, type WatchFilm, type Watchlist,
 } from './watchlist';
 
-/** /watchlist: mark 2026's movies seen or want to see, then get a card listing them. Saved on this device only. */
+/** /watchlist: mark 2026's movies seen or want to see, then get a card listing them. Getting the card sends the picks to the planner. */
 export default function OneNightWatchlist() {
-  const { list, change, saveFailed } = useWatchlist();
+  const { list, change: store, saveFailed } = useWatchlist();
+  const change = (next: Watchlist) => store({ ...next, unsent: next.sent });
   const [reviewing, setReviewing] = useState(!list.done);
   const [justDone, setJustDone] = useState(false);
   const [filter, setFilter] = useState<FilterKey>('all');
@@ -36,6 +38,28 @@ export default function OneNightWatchlist() {
     { key: 'unmarked', label: 'Unmarked', count: FILMS.length - list.seen.length - list.want.length },
   ];
 
+  // Once sent, later changes follow after a pause, including any left over from the last visit.
+  useEffect(() => {
+    if (!list.sent || !list.unsent) return;
+    let stale = false;
+    const timer = setTimeout(async () => {
+      if (await sendPicks(list.sendId, list) && !stale) store({ ...list, unsent: false });
+    }, 2000);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [list, store]);
+
+  async function send(name: string, email: string) {
+    const next = { ...list, name, email, sendId: list.sendId || newPicksId() };
+    store(next);
+    if (!await sendPicks(next.sendId, next)) return false;
+    // Films may have been marked while this was on its way.
+    store((now) => ({ ...now, sent: true, unsent: now.seen !== next.seen || now.want !== next.want }));
+    return true;
+  }
+
   function finish() {
     setReviewing(false);
     setJustDone(true);
@@ -51,7 +75,8 @@ export default function OneNightWatchlist() {
 
   const savedNote = <p className="watch-note">{saveFailed
     ? 'This browser is blocking storage, so your list will be lost when you close the page.'
-    : 'Your list is saved in this browser, on this device only.'}</p>;
+    : list.sent ? 'Your list is saved in this browser. We have your picks too, and any changes you make here are sent to us.'
+      : 'Your list is saved in this browser. It’s sent to us only when you get your card.'}</p>;
 
   return <OneNightLayout page="watchlist" styles={[watchlistStyles]}>
     <div className="photo-hero photo-hero--short photo-hero--cutout">
@@ -90,7 +115,7 @@ export default function OneNightWatchlist() {
         {savedNote}
       </section>
 
-      {seenCount + wantCount > 0 && <WatchlistCard list={list} onName={(name) => change({ ...list, name })} />}
+      {seenCount + wantCount > 0 && <WatchlistCard list={list} onSend={send} />}
 
       <section className="shell watch-list" aria-labelledby="list-heading">
         <h2 id="list-heading">All movies</h2>

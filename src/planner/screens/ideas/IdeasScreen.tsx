@@ -4,7 +4,10 @@ import { db } from '../../../services/firebase';
 import { useDoc } from '../../hooks/useDoc';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Check, Eye, Film as FilmIcon, Lightbulb, Plus, Trash2, Trophy, Vote, Wand2 } from 'lucide-react';
-import { createRecord, deleteRecord, seasonCol, seasonSubDoc, updateRecord } from '../../firestore';
+import { createRecord, deleteRecord, seasonCol, seasonSubDoc, updateRecord, watchlistsCol } from '../../firestore';
+import { useCollection } from '../../hooks/useCollection';
+import { plural } from '../../logic/dates';
+import { readGuestPicks } from '../../logic/guestPicks';
 import { usePlanner } from '../../hooks/plannerContext';
 import { useSafeWrite, useUndoableUpdate } from '../../hooks/useUndoable';
 import { useToast } from '../../components/ui/toastContext';
@@ -19,10 +22,11 @@ import { defaultSteps } from '../../logic/steps';
 import { useScrollTo } from '../prep/useScrollTo';
 import { compareFilms, mergeFilmDiary, parseFilmDiary, type FilmSort, type PoolFilm } from '../../logic/filmDiary';
 import type { Film, Idea, IdeaTag, PieceKind, WithId } from '../../types';
+import GuestPicksView from './GuestPicksView';
 import '../prep/prep.css';
 import './ideas.css';
 
-type View = 'ideas' | 'films';
+type View = 'ideas' | 'films' | 'guests';
 
 function IdeasView({ highlight }: { highlight: string | null }) {
   const { season, data } = usePlanner();
@@ -280,13 +284,13 @@ function FilmsView({ highlight, films }: { highlight: string | null; films: Pool
   );
 }
 
-/** Ideas inbox and the film pool. `?view=films`, `?idea=`, `?film=`. */
+/** Ideas inbox, the film pool and guests' picks. `?view=films`, `?view=guests`, `?idea=`, `?film=`. */
 export default function IdeasScreen() {
   const { season, data } = usePlanner();
   const [params] = useSearchParams();
   const ideaId = params.get('idea');
   const filmId = params.get('film');
-  const view: View = params.get('view') === 'films' || filmId ? 'films' : 'ideas';
+  const view: View = params.get('view') === 'films' || filmId ? 'films' : params.get('view') === 'guests' ? 'guests' : 'ideas';
   useScrollTo(ideaId ? `idea-${ideaId}` : filmId ? `film-${filmId}` : null, !data.loading);
 
   if (!season) {
@@ -305,6 +309,8 @@ function LoadedIdeasScreen({ sid, view, ideaId, filmId }: { sid: string; view: V
     catch { return []; }
   }, [payload]);
   const films = useMemo(() => mergeFilmDiary(data.films, diary, Number(sid) - 1), [data.films, diary, sid]);
+  const lists = useCollection(watchlistsCol());
+  const picks = useMemo(() => readGuestPicks(lists.data, sid), [lists.data, sid]);
   const fresh = data.ideas.filter((i) => !i.promotedTo).length;
   const seen = films.filter((f) => f.seen).length;
 
@@ -312,7 +318,7 @@ function LoadedIdeasScreen({ sid, view, ideaId, filmId }: { sid: string; view: V
     <div className="pl-page">
       <PageHeader
         title="Ideas"
-        answer={view === 'ideas' ? (fresh ? `${fresh} ideas waiting to become something.` : 'Inbox zero.') : `${films.length} films in the pool, ${seen} seen, ${data.films.filter((f) => f.onBallot).length} on the ballot.`}
+        answer={view === 'guests' ? (picks.length ? `${plural(picks.length, 'guest')} sent their picks.` : 'What guests have seen and want to see.') : view === 'ideas' ? (fresh ? `${fresh} ideas waiting to become something.` : 'Inbox zero.') : `${films.length} films in the pool, ${seen} seen, ${data.films.filter((f) => f.onBallot).length} on the ballot.`}
       />
       <ViewTabs<View>
         label="Ideas views"
@@ -321,9 +327,10 @@ function LoadedIdeasScreen({ sid, view, ideaId, filmId }: { sid: string; view: V
         views={[
           { id: 'ideas', label: 'Ideas inbox', count: fresh },
           { id: 'films', label: 'Film pool', count: films.length },
+          { id: 'guests', label: 'Guest picks', count: picks.length },
         ]}
       />
-      {view === 'ideas' ? <IdeasView highlight={ideaId} /> : <>{error && <p role="status" className="pl-muted">Couldn’t load Letterboxd ratings and reviews.</p>}<FilmsView highlight={filmId} films={films} /></>}
+      {view === 'guests' ? <GuestPicksView picks={picks} loading={lists.loading} failed={lists.error !== null} /> : view === 'ideas' ? <IdeasView highlight={ideaId} /> : <>{error && <p role="status" className="pl-muted">Couldn’t load Letterboxd ratings and reviews.</p>}<FilmsView highlight={filmId} films={films} /></>}
     </div>
   );
 }

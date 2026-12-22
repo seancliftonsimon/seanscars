@@ -19,6 +19,7 @@ import {
 import { auth, db } from '../services/firebase';
 import { omitId, prepareUpdate, stripUndefined } from './logic/records';
 import type {
+  GuestWatchlist,
   Person,
   RecordMeta,
   Rsvp,
@@ -53,6 +54,7 @@ export function makeConverter<T extends object>(): FirestoreDataConverter<WithId
 const seasonConverter = makeConverter<Season>();
 const personConverter = makeConverter<Person>();
 const rsvpConverter = makeConverter<Rsvp>();
+const watchlistConverter = makeConverter<GuestWatchlist>();
 const showConfigConverter = makeConverter<ShowConfig>();
 
 type SubConverters = {
@@ -93,6 +95,8 @@ export const personDoc = (personId: string) => doc(db, 'people', personId).withC
 
 export const rsvpsCol = () => collection(db, 'rsvps').withConverter(rsvpConverter);
 export const rsvpDoc = (rsvpId: string) => doc(db, 'rsvps', rsvpId).withConverter(rsvpConverter);
+
+export const watchlistsCol = () => collection(db, 'watchlists').withConverter(watchlistConverter);
 
 /** The timer's public sync document (e.g. `seanscars-2027-rundown`). */
 export const showConfigDoc = (timerDocId: string) =>

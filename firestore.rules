@@ -66,6 +66,28 @@ service cloud.firestore {
       allow read, update, delete: if true;
     }
 
+    // Guests' 2026 watchlists from /watchlist: only the page's fields, and only
+    // film ids in the lists. The planner reads them.
+    function isFilmList(l) {
+      return l is list && l.size() <= 400 && l.join(',').size() <= 20000 && l.join(',').matches('^[a-z0-9,-]*$');
+    }
+    function isValidWatchlist(d) {
+      return d.keys().hasOnly(['name', 'email', 'seen', 'want', 'source', 'seasonHint', 'updatedAt'])
+        && d.keys().hasAll(['name', 'email', 'seen', 'want', 'source', 'seasonHint', 'updatedAt'])
+        && d.updatedAt == request.time
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 40
+        && d.email is string && d.email.size() <= 200
+        && isFilmList(d.seen)
+        && isFilmList(d.want)
+        && d.source == 'site'
+        && d.seasonHint is string && d.seasonHint.size() <= 10;
+    }
+    match /watchlists/{listId} {
+      allow create, update: if isValidWatchlist(request.resource.data);
+      allow read: if true;
+      allow delete: if false;
+    }
+
     // ---------- Everything else ----------
 
     match /{document=**} {

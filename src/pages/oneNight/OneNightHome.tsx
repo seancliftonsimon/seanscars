@@ -2,6 +2,7 @@ import { needsReminder } from './rsvpReminder';
 import heroImage from './hero-host.webp';
 import OneNightLayout from './OneNightLayout';
 import EveningTimeline from './EveningTimeline';
+import WatchlistPromo from './WatchlistPromo';
 import { currentSharemony as show } from '../../data/currentSharemony';
 
 /** The 2027 homepage: hero, why come, the invitation's facts, the evening, presenting. */
@@ -25,7 +26,6 @@ export default function OneNightHome() {
     <section className="start shell invite-section" aria-labelledby="invite-heading">
       <h2 id="invite-heading">You can't see everything…</h2>
       <p className="intro">so the Seanscars and the other awards presented at the 7th Annual Award Sharemony will help you pick which of last year’s winners to catch up on.</p>
-      <p><a className="teal-link invite-watchlist" href="#/watchlist">See how many 2026 movies you’ve seen <span aria-hidden="true">›</span></a></p>
 
       <ul className="steps guest-actions">
         <li><a className="guest-action" href="#/rsvp">
@@ -55,6 +55,8 @@ export default function OneNightHome() {
         </a></li>
       </ul>
     </section>
+
+    <WatchlistPromo />
 
     <section className="show-section evening-section" aria-labelledby="evening-heading">
       <div className="shell">
