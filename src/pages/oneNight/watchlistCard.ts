@@ -1,131 +1,148 @@
 import { currentSharemony as show } from '../../data/currentSharemony';
-import { FILMS, rankFor, type Watchlist } from './watchlist';
+import { byGenre, type Watchlist } from './watchlist';
 
 export type CardKind = 'seen' | 'want';
 
 export const CARD_WIDTH = 1080;
-export const CARD_HEIGHT = 1350;
-const MARGIN = 90;
+const MIN_HEIGHT = 1350;
+const MARGIN = 80;
 const INNER = CARD_WIDTH - MARGIN * 2;
-const WANT_SHOWN = 7;
+const GAP = 36;
+const LIST_TOP = 590;
+const FOOTER = 150;
 const FONT = '"Helvetica Neue", Helvetica, Arial, sans-serif';
 
-/** The words on the card, separate from drawing so they can be tested and read aloud. */
+/** The words on the card, separate from drawing so they can be tested and read aloud. Every film is on it. */
 export function cardContent(list: Watchlist, kind: CardKind) {
-  const titles = (ids: string[]) => ids.flatMap((id) => FILMS.find((f) => f.id === id)?.title ?? []);
+  const ids = list[kind];
   const name = list.name.trim();
-  if (kind === 'want') {
-    return {
-      heading: name ? `${name}’s 2026 wishlist` : 'My 2026 wishlist',
-      count: String(list.want.length),
-      caption: list.want.length === 1 ? 'movie still to see' : 'movies still to see',
-      badge: '',
-      listTitle: 'Up next',
-      films: titles(list.want.slice(0, WANT_SHOWN)),
-      more: Math.max(0, list.want.length - WANT_SHOWN),
-      numbered: false,
-    };
-  }
+  const movies = ids.length === 1 ? 'movie' : 'movies';
   return {
-    heading: name ? `${name}’s 2026 in movies` : 'My 2026 in movies',
-    count: String(list.seen.length),
-    caption: `of ${FILMS.length} movies seen`,
-    badge: rankFor(list.seen.length),
-    listTitle: list.top.length ? (list.top.length === 1 ? 'My favorite' : `My top ${list.top.length}`) : '',
-    films: titles(list.top),
-    more: 0,
-    numbered: list.top.length > 1,
+    heading: kind === 'seen' ? (name ? `${name}’s 2026 in movies` : 'My 2026 in movies') : (name ? `${name}’s 2026 watchlist` : 'My 2026 watchlist'),
+    count: String(ids.length),
+    caption: kind === 'seen' ? `${movies} seen` : `${movies} to see`,
+    groups: byGenre(ids),
   };
 }
 
 export function cardAlt(list: Watchlist, kind: CardKind) {
   const c = cardContent(list, kind);
-  return [
-    `${c.heading}: ${c.count} ${c.caption}.`,
-    c.badge && `Rank: ${c.badge}.`,
-    c.films.length > 0 && `${c.listTitle}: ${c.films.join(', ')}${c.more ? `, and ${c.more} more` : ''}.`,
-  ].filter(Boolean).join(' ');
+  const groups = c.groups.map((g) => ` ${g.genre}: ${g.films.map((f) => f.title).join(', ')}.`).join('');
+  return `${c.heading}: ${c.count} ${c.caption}.${groups}`;
 }
 
-/** Shortens text with an ellipsis until it fits. */
-function fit(ctx: CanvasRenderingContext2D, text: string, width: number) {
-  if (ctx.measureText(text).width <= width) return text;
-  let cut = text;
-  while (cut && ctx.measureText(`${cut.trimEnd()}…`).width > width) cut = cut.slice(0, -1);
-  return `${cut.trimEnd()}…`;
+/** Breaks a title over as many lines as it needs. */
+export function wrap(text: string, width: number, measure: (text: string) => number): string[] {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.split(' ')) {
+    const longer = line ? `${line} ${word}` : word;
+    if (line && measure(longer) > width) {
+      lines.push(line);
+      line = word;
+    } else line = longer;
+  }
+  return [...lines, line];
+}
+
+export type Block = { heading: boolean; lines: string[]; height: number };
+
+/** Fills columns top to bottom, as short as they can be, never leaving a genre heading at the foot of one. */
+export function toColumns(blocks: Block[], count: number): Block[][] {
+  const fill = (limit: number) => {
+    const columns: Block[][] = [[]];
+    let used = 0;
+    blocks.forEach((block, i) => {
+      const needed = block.height + (block.heading ? blocks[i + 1]?.height ?? 0 : 0);
+      if (used && used + needed > limit) {
+        columns.push([]);
+        used = 0;
+      }
+      columns.at(-1)!.push(block);
+      used += block.height;
+    });
+    return columns;
+  };
+  const total = blocks.reduce((sum, b) => sum + b.height, 0);
+  let limit = Math.ceil(total / count);
+  while (fill(limit).length > count) limit += 10;
+  return fill(limit);
 }
 
 export function drawCard(canvas: HTMLCanvasElement, list: Watchlist, kind: CardKind) {
-  canvas.width = CARD_WIDTH;
-  canvas.height = CARD_HEIGHT;
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const c = cardContent(list, kind);
   const font = (weight: number, size: number) => { ctx.font = `${weight} ${size}px ${FONT}`; };
+  const measure = (text: string) => ctx.measureText(text).width;
 
-  const teal = ctx.createRadialGradient(850, 330, 0, 850, 330, 1300);
-  teal.addColorStop(0, '#0a8f74');
-  teal.addColorStop(0.5, '#007560');
-  teal.addColorStop(1, '#00493c');
-  ctx.fillStyle = teal;
-  ctx.fillRect(0, 0, CARD_WIDTH, CARD_HEIGHT);
+  // More films, more columns and smaller type; the card then grows as tall as it must.
+  const total = list[kind].length;
+  const [columnCount, size] = total <= 12 ? [1, 40] : total <= 45 ? [2, 31] : [3, 25];
+  const width = (INNER - GAP * (columnCount - 1)) / columnCount;
+  const lineHeight = Math.round(size * 1.22);
+  const blocks: Block[] = c.groups.flatMap((g) => [
+    { heading: true, lines: [`${g.genre} · ${g.films.length}`], height: Math.round(size * 2.3) },
+    ...g.films.map((f) => {
+      font(400, size);
+      const lines = wrap(f.title, width, measure);
+      return { heading: false, lines, height: lines.length * lineHeight + Math.round(size * 0.42) };
+    }),
+  ]);
+  const columns = toColumns(blocks, columnCount);
+  const listHeight = Math.max(...columns.map((column) => column.reduce((sum, b) => sum + b.height, 0)));
+  const height = Math.max(MIN_HEIGHT, LIST_TOP + listHeight + FOOTER);
+
+  // Resizing clears the canvas and its settings, so it comes before any drawing.
+  canvas.width = CARD_WIDTH;
+  canvas.height = height;
+  const [glow, middle, edge] = kind === 'seen' ? ['#0a8f74', '#007560', '#00493c'] : ['#a05f12', '#844a08', '#553003'];
+  const background = ctx.createRadialGradient(850, 300, 0, 850, 300, Math.max(1300, height));
+  background.addColorStop(0, glow);
+  background.addColorStop(0.5, middle);
+  background.addColorStop(1, edge);
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, CARD_WIDTH, height);
 
   // Wordmark: "seansc●rs"
+  const pale = kind === 'seen' ? '#b4e9dc' : '#ffdfa8';
   ctx.fillStyle = '#fff';
-  ctx.textBaseline = 'alphabetic';
-  font(700, 54);
-  ctx.fillText('seansc', MARGIN, 130);
-  const orbX = MARGIN + ctx.measureText('seansc').width + 18;
+  font(700, 50);
+  ctx.fillText('seansc', MARGIN, 120);
+  const orbX = MARGIN + measure('seansc') + 17;
+  ctx.fillText('rs', orbX + 17, 120);
+  ctx.fillStyle = pale;
   ctx.beginPath();
-  ctx.arc(orbX, 115, 15, 0, Math.PI * 2);
-  ctx.fillStyle = '#8fd8c8';
+  ctx.arc(orbX, 106, 14, 0, Math.PI * 2);
   ctx.fill();
+
   ctx.fillStyle = '#fff';
-  ctx.fillText('rs', orbX + 18, 130);
+  let headingSize = 58;
+  do font(400, headingSize); while (measure(c.heading) > INNER && --headingSize > 24);
+  ctx.fillText(c.heading, MARGIN, 240);
 
-  font(400, 54);
-  ctx.fillText(fit(ctx, c.heading, INNER), MARGIN, 265);
+  font(700, 230);
+  ctx.fillText(c.count, MARGIN - 8, 465);
+  const countWidth = measure(c.count);
+  font(300, 56);
+  ctx.fillText(c.caption, MARGIN + countWidth + 22, 465);
 
-  font(700, 250);
-  ctx.fillText(c.count, MARGIN - 8, 500);
-  const countWidth = ctx.measureText(c.count).width;
-  font(300, 46);
-  ctx.fillText(fit(ctx, c.caption, INNER - countWidth - 24), MARGIN + countWidth + 24, 500);
-
-  let y = 600;
-  if (c.badge) {
-    font(700, 40);
-    const width = ctx.measureText(c.badge).width + 64;
-    ctx.fillStyle = '#ffe097';
-    ctx.beginPath();
-    ctx.roundRect(MARGIN, 560, width, 78, 39);
-    ctx.fill();
-    ctx.fillStyle = '#4a3206';
-    ctx.fillText(c.badge, MARGIN + 32, 613);
-    y = 740;
-  }
-
-  if (c.films.length) {
-    ctx.fillStyle = '#a9e3d6';
-    font(700, 34);
-    ctx.fillText(c.listTitle, MARGIN, y);
-    ctx.fillStyle = '#fff';
-    font(400, 44);
-    c.films.forEach((title, i) => {
-      y += 70;
-      if (c.numbered) ctx.fillText(String(i + 1), MARGIN, y);
-      const indent = c.numbered ? 56 : 0;
-      ctx.fillText(fit(ctx, title, INNER - indent), MARGIN + indent, y);
-    });
-    if (c.more) {
-      font(300, 38);
-      ctx.fillText(`and ${c.more} more`, MARGIN, y + 66);
+  columns.forEach((column, i) => {
+    const x = MARGIN + i * (width + GAP);
+    let y = LIST_TOP;
+    for (const [n, block] of column.entries()) {
+      // Space above a heading, except at the top of a column.
+      if (block.heading && n) y += size * 0.7;
+      ctx.fillStyle = block.heading ? pale : '#fff';
+      font(block.heading ? 700 : 400, size);
+      block.lines.forEach((line, n) => ctx.fillText(line, x, y + n * lineHeight));
+      y += block.heading ? size * 1.6 : block.height;
     }
-  }
+  });
 
   ctx.fillStyle = '#ffffff55';
-  ctx.fillRect(MARGIN, 1235, INNER, 2);
+  ctx.fillRect(MARGIN, height - 110, INNER, 2);
   ctx.fillStyle = '#fff';
   font(300, 32);
-  ctx.fillText(fit(ctx, `The Seanscars · ${show.day}`, INNER), MARGIN, 1290);
+  ctx.fillText(`The Seanscars · ${show.day}`, MARGIN, height - 56);
 }

@@ -50,17 +50,21 @@ The dedicated layout and styles are isolated from the rest of the app.
 ## Watchlist
 
 `/watchlist` (`OneNightWatchlist.tsx`): guests mark 2026 films Seen or Want to
-see, eight to a page and best known first (`WatchlistReview.tsx`; three "None on
-this page" taps in a row offer to skip to the end). Then, in the full list, they
-star a top five, get a random pick and make a 1080×1350 card to share. All
-of it stays in the browser (`localStorage`, `seanscars:watchlist:2026`);
-nothing is sent to Firestore.
+see, eight to a page (`WatchlistReview.tsx`; three "None on this page" taps in a
+row offer to skip to the end). They finish on a count, a genre breakdown and a
+card (`watchlistCard.ts`) that lists every film, growing as tall as it needs. All
+of it stays in the browser (`localStorage`, `seanscars:watchlist:2026`); nothing
+is sent to Firestore.
 
-- **Film list:** `src/data/films2026.json`, best known first (US release dates
-  from Wikipedia and Box Office Mojo, Dec. 22, 2026; `released` is `""` when no
-  US date is confirmed). Add, remove or reorder freely, but never change or
-  reuse an `id`: saved lists refer to it.
-- **Rank names:** `RANKS` in `watchlist.ts`. **Card:** `watchlistCard.ts`.
+- **Film list:** `src/data/films2026.json`. Add, remove or reorder freely, but
+  never change or reuse an `id`: saved lists refer to it. `released` is the US
+  date, or `""` when none is confirmed. Each film has one main `genre`.
+- **Order:** reach plus prestige, worked out on Dec. 22, 2026. Reach is US box
+  office on a log scale (Box Office Mojo), up to 100. Prestige adds up to 60 for
+  mentions on Wikipedia's Golden Globe, Critics' Choice, Spirit, Gotham, National
+  Board of Review, LA critics and Oscars pages, and for IndieWire's critics poll.
+  Streaming and unreleased films have no gross, so the well-known ones have a
+  reach set by hand and the rest sit near the bottom.
 - `/vote` still uses `src/data/movies.json` (last season's films), which the
   2026 results depend on. It does not read the watchlist yet.
 
