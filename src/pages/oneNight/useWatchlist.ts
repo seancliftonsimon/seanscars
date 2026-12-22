@@ -1,17 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { parseWatchlist, STORAGE_KEY, type Watchlist } from './watchlist';
-
-function load() {
-  try {
-    return parseWatchlist(localStorage.getItem(STORAGE_KEY));
-  } catch {
-    return parseWatchlist(null);
-  }
-}
+import { loadWatchlist, STORAGE_KEY, type Watchlist } from './watchlist';
 
 /** The saved list, kept in step across tabs. `saveFailed` means this browser blocks storage. */
 export function useWatchlist() {
-  const [list, setList] = useState(load);
+  const [list, setList] = useState(loadWatchlist);
   const [saveFailed, setSaveFailed] = useState(false);
   // The newest list, for changes that finish after a wait.
   const latest = useRef(list);
@@ -19,7 +11,7 @@ export function useWatchlist() {
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
       if (event.key !== STORAGE_KEY && event.key !== null) return;
-      latest.current = load();
+      latest.current = loadWatchlist();
       setList(latest.current);
     };
     window.addEventListener('storage', onStorage);

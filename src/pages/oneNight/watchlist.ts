@@ -52,6 +52,15 @@ export function parseWatchlist(raw: string | null): Watchlist {
   };
 }
 
+/** This browser's saved list, or an empty one when there is none or storage is blocked. */
+export function loadWatchlist(): Watchlist {
+  try {
+    return parseWatchlist(localStorage.getItem(STORAGE_KEY));
+  } catch {
+    return EMPTY;
+  }
+}
+
 /** A film is seen or wanted, never both. */
 export function toggleSeen(list: Watchlist, id: string): Watchlist {
   return list.seen.includes(id)

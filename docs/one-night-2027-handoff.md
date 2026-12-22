@@ -58,7 +58,9 @@ it needs. The list lives in the browser (`localStorage`,
 
 - **Sending:** the card asks for a name (email optional) and saves the picks to
   Firestore `watchlists/{id}` (`src/services/watchlistSubmit.ts`), one record per
-  browser. Later changes update that record. If a send fails, the guest can still
+  browser. Until then the page shows only the card's torn-off top. The RSVP
+  thank-you links to the watchlist for guests who are coming and haven't sent
+  one. Later changes update that record. If a send fails, the guest can still
   take the card.
 - **Review:** planner → Ideas → Guest picks (`GuestPicksView.tsx`,
   `logic/guestPicks.ts`).

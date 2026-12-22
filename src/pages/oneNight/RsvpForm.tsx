@@ -1,4 +1,5 @@
 import { rememberRsvp } from './rsvpReminder';
+import { loadWatchlist } from './watchlist';
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { submitRsvp, type RsvpForm as Answers, type SubmitResult } from '../../services/rsvpSubmit';
 import { currentSharemony as show } from '../../data/currentSharemony';
@@ -90,6 +91,9 @@ export default function RsvpForm() {
 
   if (sentAnswer) {
     const declined = sentAnswer === 'regretfully';
+    // Guests who are coming but haven't sent us their 2026 picks yet.
+    const picks = loadWatchlist();
+    const started = picks.page > 0 || picks.seen.length + picks.want.length > 0;
     return (
       <div className="rsvp-card rsvp-done" role="status">
         <h2>{declined ? 'We’ll miss you.' : 'You’re on the list.'}</h2>
@@ -98,6 +102,11 @@ export default function RsvpForm() {
             ? 'Thanks for letting us know.'
             : `See you ${show.day.replace(/^\w+, /, '')}. Doors and social hour at ${show.doors}; the show starts promptly at ${show.start}`}
         </p>
+        {!declined && !picks.sent && <div className="rsvp-next">
+          <h3>{started ? 'Finish your 2026 watchlist' : 'One more thing: what have you seen?'}</h3>
+          <p>Tell us which 2026 movies you’ve seen and which you want to see. Your picks will help shape the show, and you’ll get a card to share.</p>
+          <a className="solid" href="#/watchlist">{started ? 'Finish your watchlist' : 'Start your watchlist'}</a>
+        </div>}
         <a className="teal-link" href="#/">Back to the homepage <span aria-hidden="true">›</span></a>
       </div>
     );

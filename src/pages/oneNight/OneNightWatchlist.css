@@ -94,7 +94,10 @@ progress::-moz-progress-bar{background:var(--teal)}
 .card-actions+p{margin-top:.8rem;line-height:1.5}
 .card-preview{width:100%;background:#007560;border-radius:4px;overflow:hidden;box-shadow:0 14px 40px #10302830}
 .card-preview img{display:block;width:100%;height:auto}
-.card-preview--locked{max-height:560px}.card-preview--locked img{filter:blur(9px);transform:scale(1.06)}
+/* Before the name: only the top of the card, its foot torn off. The paler copy behind is the paper's edge. */
+.card-preview--locked{position:relative;overflow:visible;background:none;box-shadow:none;filter:drop-shadow(0 12px 18px #10302840)}
+.card-preview--locked::before{content:"";position:absolute;inset:0;background:#fff;clip-path:polygon(0 0,100% 0,100.0% 98.2%,98.3% 99.1%,96.9% 98.8%,94.6% 97.6%,91.9% 97.5%,89.4% 97.6%,87.9% 98.5%,84.3% 97.7%,82.4% 99.0%,78.3% 98.9%,76.0% 99.9%,74.6% 99.6%,72.5% 97.8%,71.0% 98.2%,67.3% 97.9%,64.4% 99.1%,62.1% 98.8%,60.7% 97.6%,58.9% 99.2%,56.4% 98.2%,53.4% 98.6%,51.3% 99.5%,48.0% 98.0%,45.1% 98.8%,41.3% 99.3%,39.2% 99.9%,37.7% 98.5%,34.2% 97.8%,31.5% 97.5%,28.3% 99.4%,25.4% 99.7%,23.3% 99.2%,20.3% 98.9%,17.7% 99.6%,13.7% 98.6%,10.5% 97.6%,7.2% 99.1%,3.0% 99.5%,1.0% 98.4%,0 97.5%)}
+.card-preview--locked img{position:relative;aspect-ratio:1080/1060;object-fit:cover;object-position:top;border-radius:4px 4px 0 0;clip-path:polygon(0 0,100% 0,100.0% 96.0%,98.3% 95.0%,96.9% 96.9%,95.3% 95.3%,93.0% 97.2%,91.5% 95.9%,88.7% 97.3%,85.0% 97.2%,83.0% 95.8%,80.7% 97.3%,76.6% 95.1%,74.9% 95.3%,73.0% 96.1%,70.0% 95.4%,68.8% 95.9%,66.5% 96.3%,62.5% 96.7%,59.7% 96.5%,56.5% 94.8%,52.6% 96.9%,48.8% 97.0%,46.4% 95.8%,44.9% 96.5%,43.5% 94.8%,41.7% 95.1%,39.4% 94.8%,38.2% 95.1%,36.7% 95.7%,35.5% 97.2%,32.4% 95.0%,30.5% 95.6%,28.2% 95.0%,24.4% 97.6%,21.8% 96.1%,20.4% 94.9%,18.1% 95.4%,14.4% 95.1%,13.2% 97.5%,10.4% 95.0%,7.6% 94.7%,4.8% 97.5%,1.0% 96.7%,0 95.7%)}
 
 @media(max-width:900px){.films{grid-template-columns:1fr}.watch-card-layout{grid-template-columns:1fr;gap:2.2rem}.card-preview{max-width:420px}}
 @media(max-width:650px){.watch-genres{font-size:16px}.watch-genres li{grid-template-columns:98px 26px minmax(0,1fr);column-gap:8px;min-height:32px}.watch-genres b{font-size:19px}.film h3{font-size:17px}.mark{min-width:58px;padding-inline:.5rem}.mark-want{min-width:0;width:74px;line-height:1.15}.watch-tools input{flex-basis:100%}}
