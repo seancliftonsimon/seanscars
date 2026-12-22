@@ -59,6 +59,10 @@ describe('card', () => {
       const groups = cardContent({ ...EMPTY, [kind]: all }, kind).groups;
       expect(groups.flatMap((g) => g.films)).toHaveLength(FILMS.length);
       expect(groups.map((g) => g.films.length)).toEqual(groups.map((g) => g.films.length).sort((x, y) => y - x));
+      for (const g of groups) {
+        const titles = g.films.map((f) => f.title);
+        expect(visibleFilms(g.films, EMPTY, 'all', 'title', '').map((f) => f.title)).toEqual(titles);
+      }
     }
     expect(byGenre([])).toEqual([]);
     expect(cardAlt({ ...EMPTY, seen: [a], name: ' Pat ' }, 'seen')).toBe(
