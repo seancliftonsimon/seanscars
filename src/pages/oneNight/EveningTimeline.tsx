@@ -3,7 +3,7 @@ import { currentSharemony as show } from '../../data/currentSharemony';
 /** The flow of the evening, worded like the printed invitation. */
 const STOPS = [
   { time: '6–7 p.m.', title: 'Social hour', text: `Doors open. ${show.concessions}`, firm: true },
-  { time: '7–10 p.m.', title: 'Award show', text: 'Starts promptly at 7. The Seanscars, plus awards from guest presenters.', firm: true },
+  { time: '7–10 p.m.', title: 'The Sharemony', text: 'The show starts promptly at 7 p.m. and runs until 10 p.m., with an intermission.', firm: true },
   { time: `${show.afterParty}`, title: 'After party', text: 'Near the theater. Details to come.', firm: false },
   { time: show.brunchDay.replace('Sunday, ', ''), title: 'Goodbye brunch', text: 'Details to come.', firm: false },
 ];
