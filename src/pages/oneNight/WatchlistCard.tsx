@@ -66,7 +66,7 @@ export default function WatchlistCard({ list, onSend }: Props) {
     <div className="shell watch-card-layout">
       <div>
         <h2 id="card-heading" tabIndex={-1}>Your card</h2>
-        <p className="card-intro">{locked ? 'Tell us who you are, and it’s yours to keep or send.' : 'Every movie on your list, in one picture to keep or send.'}</p>
+        <p className="card-intro">{locked ? 'Tell us who you are to get the whole thing.' : 'Every movie on your list, in one picture to keep or send.'}</p>
         {locked || editing ? <WatchlistSendForm name={list.name} email={list.email} onSkip={() => { setSkipped(true); setEditing(false); }} onSend={async (name, email) => {
           const ok = await onSend(name, email);
           if (ok) setEditing(false);
@@ -85,7 +85,7 @@ export default function WatchlistCard({ list, onSend }: Props) {
         </>}
       </div>
       <div className={locked ? 'card-preview card-preview--locked' : 'card-preview'}>
-        {image && <img src={image.url} alt={locked ? '' : cardAlt(list, kind)} />}
+        {image && <img src={image.url} alt={locked ? 'The top of your card, with the rest torn off.' : cardAlt(list, kind)} />}
       </div>
     </div>
   </section>;

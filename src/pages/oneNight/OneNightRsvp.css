@@ -38,6 +38,10 @@
 .rsvp-error{margin-bottom:1.35rem;padding:.9rem 1.1rem;border-left:3px solid #b3261e;background:#fbeceb;color:#7a1c16;line-height:1.5}
 .rsvp-done h2{font-size:clamp(30px,2.6vw,44px)}
 .rsvp-done p:not(.overline){margin-top:1rem;font-size:clamp(17px,1.3vw,21px);font-weight:300;line-height:1.55;color:var(--muted)}
+.rsvp-done .rsvp-next{margin-top:1.8rem;padding:clamp(20px,2.2vw,32px);border-radius:4px;background:#dff2ec}
+.rsvp-next h3{font-size:clamp(22px,1.8vw,29px);font-weight:400;letter-spacing:-.024em;line-height:1.2}
+.rsvp-done .rsvp-next p{margin:.7rem 0 1.3rem;color:#3d5650;font-size:17px}
+.rsvp-next .solid{background:var(--teal-text)}.rsvp-next .solid:hover{background:#00604e}
 .rsvp-done .teal-link{margin-top:1.4rem}
 
 @media(max-width:900px){.rsvp-layout{grid-template-columns:1fr}.rsvp-layout>.rsvp-card{order:-1}.rsvp-details h2{max-width:none}}

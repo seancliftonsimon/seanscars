@@ -179,6 +179,25 @@ describe('2027 RSVP form on the fake Firestore', () => {
     expect(rows[0].seasonHint).toBe('2027');
   });
 
+  it('the thank-you points guests who are coming to the watchlist until they have sent one', async () => {
+    const reply = async (answer: Answer, email: string, list: object | null) => {
+      cleanup();
+      resetRsvpSubmitState();
+      localStorage.clear();
+      if (list) localStorage.setItem('seanscars:watchlist:2026', JSON.stringify(list));
+      render(<RsvpForm />);
+      fillIn(answer, email);
+      submit();
+      await screen.findByText(/You’re on the list|We’ll miss you/);
+      return screen.queryByRole('link', { name: /your watchlist/ })?.textContent;
+    };
+    expect(await reply('Enthusiastically accept', 'n1@example.com', null)).toBe('Start your watchlist');
+    expect(await reply('Tentatively accept', 'n2@example.com', { page: 2 })).toBe('Finish your watchlist');
+    expect(await reply('Enthusiastically accept', 'n3@example.com', { sendId: 'x', sent: true })).toBeUndefined();
+    expect(await reply('Regretfully decline', 'n4@example.com', null)).toBeUndefined();
+    localStorage.clear();
+  });
+
   it('a double press sends one write', async () => {
     let release!: () => void;
     net.hold = new Promise<void>((r) => (release = r));
