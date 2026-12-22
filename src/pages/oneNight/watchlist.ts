@@ -82,18 +82,22 @@ export function nextPage(list: Watchlist): Watchlist {
   return { ...list, page, done: page === PAGE_COUNT };
 }
 
-/** The listed films among `ids`, grouped by genre, biggest group first. */
+/** The listed films among `ids`, grouped by genre, biggest group first, each group A to Z. */
 export function byGenre(ids: string[]): { genre: string; films: WatchFilm[] }[] {
   const groups = new Map<string, WatchFilm[]>();
   for (const film of FILMS) {
     if (ids.includes(film.id)) groups.set(film.genre, [...(groups.get(film.genre) ?? []), film]);
   }
-  return [...groups].map(([genre, films]) => ({ genre, films })).sort((a, b) => b.films.length - a.films.length);
+  return [...groups]
+    .map(([genre, films]) => ({ genre, films: films.sort(byTitle) }))
+    .sort((a, b) => b.films.length - a.films.length);
 }
 
 const searchKey = (text: string) =>
   text.normalize('NFKD').replace(/\p{Mark}/gu, '').toLowerCase().replace(/['’]/g, '').replace(/[^\p{Letter}\p{Number}]+/gu, ' ').trim();
 const titleKey = (title: string) => searchKey(title).replace(/^(the|an?) /, '');
+/** A to Z, ignoring a leading The, A or An, with numbers in order (2 before 10). */
+const byTitle = (a: WatchFilm, b: WatchFilm) => titleKey(a.title).localeCompare(titleKey(b.title), 'en', { numeric: true });
 
 export function visibleFilms(films: WatchFilm[], list: Watchlist, filter: FilterKey, sort: SortKey, query: string): WatchFilm[] {
   const words = searchKey(query);
@@ -104,7 +108,7 @@ export function visibleFilms(films: WatchFilm[], list: Watchlist, filter: Filter
     if (filter === 'unmarked') return !list.seen.includes(f.id) && !list.want.includes(f.id);
     return true;
   });
-  if (sort === 'title') shown.sort((a, b) => titleKey(a.title).localeCompare(titleKey(b.title), 'en', { numeric: true }));
+  if (sort === 'title') shown.sort(byTitle);
   if (sort === 'newest') shown.sort((a, b) => b.released.localeCompare(a.released));
   return shown;
 }
