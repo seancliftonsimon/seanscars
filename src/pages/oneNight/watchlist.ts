@@ -3,15 +3,20 @@ import filmsData from '../../data/films2026.json';
 /** Guests' 2026 watchlist. It lives only in this browser's localStorage. */
 /** `released` is the US date, or '' when there isn't a confirmed one. */
 export type WatchFilm = { id: string; title: string; released: string };
-export type Watchlist = { seen: string[]; want: string[]; top: string[]; name: string };
+/** `page` is the next review page to look at; `done` means they finished or skipped to the end. */
+export type Watchlist = { seen: string[]; want: string[]; top: string[]; name: string; page: number; done: boolean };
 export type SortKey = 'featured' | 'title' | 'newest';
 export type FilterKey = 'all' | 'seen' | 'want' | 'unmarked';
 
 /** File order is the default: roughly best known first. Ids are what browsers save: never change or reuse one. */
 export const FILMS: WatchFilm[] = filmsData;
 export const TOP_LIMIT = 5;
+export const PAGE_SIZE = 8;
+export const PAGE_COUNT = Math.ceil(FILMS.length / PAGE_SIZE);
+/** This many "None on this page" taps in a row and we offer the way out. */
+export const NONE_LIMIT = 3;
 export const STORAGE_KEY = 'seanscars:watchlist:2026';
-export const EMPTY: Watchlist = { seen: [], want: [], top: [], name: '' };
+export const EMPTY: Watchlist = { seen: [], want: [], top: [], name: '', page: 0, done: false };
 
 const known = new Set(FILMS.map((f) => f.id));
 const without = (ids: string[], id: string) => ids.filter((x) => x !== id);
@@ -33,6 +38,8 @@ export function parseWatchlist(raw: string | null): Watchlist {
     want: ids(saved.want).filter((id) => !seen.includes(id)),
     top: ids(saved.top).filter((id) => seen.includes(id)).slice(0, TOP_LIMIT),
     name: typeof saved.name === 'string' ? saved.name.slice(0, 30) : '',
+    page: Number.isInteger(saved.page) ? Math.min(Math.max(saved.page as number, 0), PAGE_COUNT) : 0,
+    done: saved.done === true,
   };
 }
 
@@ -53,6 +60,14 @@ export function toggleTop(list: Watchlist, id: string): Watchlist {
   if (list.top.includes(id)) return { ...list, top: without(list.top, id) };
   if (!list.seen.includes(id) || list.top.length >= TOP_LIMIT) return list;
   return { ...list, top: [...list.top, id] };
+}
+
+export const pageFilms = (page: number) => FILMS.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+
+/** Moves on from the current review page, finishing after the last one. */
+export function nextPage(list: Watchlist): Watchlist {
+  const page = Math.min(list.page + 1, PAGE_COUNT);
+  return { ...list, page, done: page === PAGE_COUNT };
 }
 
 const RANKS: [number, string][] = [

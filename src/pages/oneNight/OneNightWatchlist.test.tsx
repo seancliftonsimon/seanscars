@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import OneNightWatchlist from './OneNightWatchlist';
 import { cardAlt, cardContent } from './watchlistCard';
 import {
-  EMPTY, FILMS, STORAGE_KEY, parseWatchlist, pickFilm, rankFor, toggleSeen, toggleTop, toggleWant, visibleFilms,
+  EMPTY, FILMS, PAGE_COUNT, STORAGE_KEY, parseWatchlist, pickFilm, rankFor, toggleSeen, toggleTop, toggleWant, visibleFilms,
 } from './watchlist';
 
 const [a, b, c, d, e, f] = FILMS.map((film) => film.id);
@@ -37,7 +37,9 @@ describe('watchlist rules', () => {
     expect(parseWatchlist('{oops')).toEqual(EMPTY);
     expect(parseWatchlist('[]')).toEqual(EMPTY);
     expect(parseWatchlist(JSON.stringify({ seen: [a, a, 'gone', 3], want: [a, b], top: [b, a], name: 7 })))
-      .toEqual({ seen: [a], want: [b], top: [a], name: '' });
+      .toEqual({ ...EMPTY, seen: [a], want: [b], top: [a] });
+    expect(parseWatchlist(JSON.stringify({ page: 999 })).page).toBe(PAGE_COUNT);
+    expect(parseWatchlist(JSON.stringify({ page: -2.5 })).page).toBe(0);
   });
 
   it('searches without caring about case or punctuation, and sorts undated films last', () => {
@@ -95,6 +97,50 @@ describe('page', () => {
     cleanup();
     render(<OneNightWatchlist />);
     expect((await button(`Seen: ${title}`)).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  const root = () => document.querySelector('[data-theme="one-night"]')!.shadowRoot!;
+  const tap = async (text: string) => fireEvent.click(await waitFor(() => {
+    const found = [...root().querySelectorAll('button')].find((x) => x.textContent === text);
+    if (!found) throw Error(`No button ${text}`);
+    return found;
+  }));
+  const heading = () => root().querySelector('#review-heading')?.textContent;
+  const saved = () => parseWatchlist(localStorage.getItem(STORAGE_KEY));
+
+  it('offers to skip after three empty pages in a row, and lets them return', async () => {
+    render(<OneNightWatchlist />);
+    for (let i = 0; i < 3; i++) await tap('None on this page');
+    expect(heading()).toBe('Skip to the end?');
+    await tap('Keep going');
+    expect(heading()).toBe(`Page 4 of ${PAGE_COUNT}`);
+    for (let i = 0; i < 3; i++) await tap('None on this page');
+    await tap('Skip to the end');
+    expect(root().textContent).toContain('That’s a wrap.');
+    expect(saved()).toMatchObject({ done: true, page: 6 });
+    await tap('Keep reviewing');
+    expect(heading()).toBe(`Page 7 of ${PAGE_COUNT}`);
+  });
+
+  it('starts the count over when a page has something marked', async () => {
+    render(<OneNightWatchlist />);
+    await tap('None on this page');
+    await tap('None on this page');
+    fireEvent.click(await button(`Want to see: ${FILMS[16].title}`));
+    await tap('Next page');
+    await tap('None on this page');
+    await tap('None on this page');
+    expect(heading()).toBe(`Page 6 of ${PAGE_COUNT}`);
+  });
+
+  it('picks up on the same page after a reload and finishes on the last', async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ page: PAGE_COUNT - 1 }));
+    render(<OneNightWatchlist />);
+    fireEvent.click(await button(`Seen: ${FILMS.at(-1)!.title}`));
+    expect(heading()).toBe(`Page ${PAGE_COUNT} of ${PAGE_COUNT}`);
+    await tap('Finish');
+    expect(saved()).toMatchObject({ done: true, page: PAGE_COUNT });
+    expect(root().textContent).toContain('Star your five favorites');
   });
 
   it('says so when the browser blocks storage', async () => {

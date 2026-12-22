@@ -49,7 +49,9 @@ The dedicated layout and styles are isolated from the rest of the app.
 
 ## Watchlist
 
-`/watchlist` (`OneNightWatchlist.tsx`): guests mark 2026 films Seen or Want,
+`/watchlist` (`OneNightWatchlist.tsx`): guests mark 2026 films Seen or Want to
+see, eight to a page and best known first (`WatchlistReview.tsx`; three "None on
+this page" taps in a row offer to skip to the end). Then, in the full list, they
 star a top five, get a random pick and make a 1080×1350 card to share. All
 of it stays in the browser (`localStorage`, `seanscars:watchlist:2026`);
 nothing is sent to Firestore.
