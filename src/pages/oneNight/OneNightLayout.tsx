@@ -2,11 +2,12 @@ import { useCallback, useEffect, useState, type MouseEvent, type ReactNode } fro
 import { createPortal } from 'react-dom';
 import baseStyles from './OneNightHome.css?inline';
 
-type Page = 'home' | 'about' | 'hall' | 'songs' | 'rsvp';
+type Page = 'home' | 'about' | 'hall' | 'songs' | 'watchlist' | 'rsvp';
 
 const NAV: { page: Page; href: string; label: string }[] = [
   { page: 'home', href: '#/', label: 'Home' },
   { page: 'about', href: '#/info', label: 'About' },
+  { page: 'watchlist', href: '#/watchlist', label: 'Watchlist' },
   { page: 'hall', href: '#/hall-of-fame', label: 'Hall of Fame' },
   { page: 'songs', href: '#/media', label: 'Past songs' },
 ];
