@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import WatchlistFilm from './WatchlistFilm';
-import { NONE_LIMIT, PAGE_COUNT, nextPage, pageFilms, type Watchlist } from './watchlist';
+import { NONE_LIMIT, PAGE_COUNT, nextPage, pageFilms, type WatchFilm, type Watchlist } from './watchlist';
 
 /** Goes through the films a page at a time, best known first, and offers a way out after a dry spell. */
-export default function WatchlistReview({ list, change, onDone, onFullList }: {
+export default function WatchlistReview({ list, order, change, onDone, onFullList }: {
   list: Watchlist;
+  order: WatchFilm[];
   change: (next: Watchlist) => void;
   onDone: () => void;
   onFullList: () => void;
@@ -12,7 +13,7 @@ export default function WatchlistReview({ list, change, onDone, onFullList }: {
   const [noneInARow, setNoneInARow] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const page = Math.min(list.page, PAGE_COUNT - 1);
-  const films = pageFilms(page);
+  const films = pageFilms(page, order);
   const marked = films.some((f) => list.seen.includes(f.id) || list.want.includes(f.id));
   const offerSkip = noneInARow >= NONE_LIMIT;
 
@@ -41,7 +42,7 @@ export default function WatchlistReview({ list, change, onDone, onFullList }: {
     </div>
 
     {offerSkip ? <div className="review-skip">
-      <p>That’s {NONE_LIMIT} pages in a row with nothing to mark, and the movies only get more obscure from here.</p>
+      <p>That’s {NONE_LIMIT} pages in a row with nothing to mark.</p>
       <div className="review-nav">
         <button className="outline-button" type="button" onClick={() => setNoneInARow(0)}>Keep going</button>
         <button className="solid" type="button" onClick={() => { change({ ...list, done: true }); onDone(); }}>Skip to the end</button>

@@ -3,12 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 
 const send = vi.hoisted(() => vi.fn<(id: string, picks: unknown) => Promise<boolean>>());
+const loadOrder = vi.hoisted(() => vi.fn<() => Promise<string[]>>());
+vi.mock('../../services/watchlistPopularity', () => ({ loadGuestPickOrder: loadOrder }));
 vi.mock('../../services/watchlistSubmit', () => ({ newPicksId: () => 'mine', sendPicks: send }));
 
 import OneNightWatchlist from './OneNightWatchlist';
 import { cardAlt, cardContent, toColumns, wrap } from './watchlistCard';
 import {
-  EMPTY, FILMS, PAGE_COUNT, STORAGE_KEY, byGenre, parseWatchlist, pickFilm, toggleSeen, toggleWant, visibleFilms,
+  EMPTY, FILMS, PAGE_COUNT, STORAGE_KEY, byGenre, filmsInReviewOrder, parseWatchlist, pickFilm, rankByGuestPicks, toggleSeen, toggleWant, visibleFilms,
 } from './watchlist';
 
 const [a, b, c] = FILMS.map((film) => film.id);
@@ -42,6 +44,27 @@ describe('watchlist rules', () => {
   it('searches without caring about case or punctuation, and sorts undated films last', () => {
     expect(visibleFilms(FILMS, EMPTY, 'all', 'featured', 'spider man').map((x) => x.title)).toContain('Spider-Man: Brand New Day');
     expect(visibleFilms(FILMS, EMPTY, 'all', 'newest', '').at(-1)!.released).toBe('');
+  });
+
+  it('ranks by seen, then want, retaining editorial order for ties and ignoring invalid picks', () => {
+    const films = FILMS.slice(0, 5);
+    const [a, b, c, d, e] = films.map((f) => f.id);
+    const picks = [
+      { seen: [d, d, b, 'removed'], want: [d, c] },
+      { seen: [d], want: [b, b, c, 'removed'] },
+      { seen: [b, 42], want: [a, c] },
+      { seen: null, want: [c] },
+    ];
+    // b and d each have two seen; b also has one want, whereas d's overlap is ignored.
+    expect(rankByGuestPicks(films, picks).map((f) => f.id)).toEqual([b, d, c, a, e]);
+    expect(rankByGuestPicks(films, []).map((f) => f.id)).toEqual([a, b, c, d, e]);
+    expect(films.map((f) => f.id)).toEqual([a, b, c, d, e]);
+  });
+
+  it('retains saved order and appends new titles, ignoring duplicates and removed ids', () => {
+    expect(filmsInReviewOrder(FILMS.slice(0, 3), [c, 'removed', c, a]).map((f) => f.id)).toEqual([c, a, b]);
+    expect(parseWatchlist(JSON.stringify({ reviewOrder: [c, c, 'removed', a] })).reviewOrder).toEqual([c, a]);
+    expect(parseWatchlist(JSON.stringify({ reviewOrder: {} })).reviewOrder).toBeUndefined();
   });
 
   it('picks from the wishlist first, and something new on a second try', () => {
@@ -92,6 +115,7 @@ describe('page', () => {
   beforeEach(() => {
     localStorage.clear();
     send.mockReset().mockResolvedValue(true);
+    loadOrder.mockReset().mockResolvedValue(FILMS.map((f) => f.id));
     vi.stubGlobal('scrollTo', vi.fn());
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(() => {});
@@ -129,6 +153,41 @@ describe('page', () => {
   }));
   const heading = () => root().querySelector('#review-heading')?.textContent;
   const saved = () => parseWatchlist(localStorage.getItem(STORAGE_KEY));
+
+  it('uses a new ranking on the first page and retains it after resuming', async () => {
+    const ranked = [FILMS[9].id, ...FILMS.filter((f) => f.id !== FILMS[9].id).map((f) => f.id)];
+    loadOrder.mockResolvedValueOnce(ranked);
+    render(<OneNightWatchlist />);
+    const firstTitle = FILMS[9].title;
+    await button(`Seen: ${firstTitle}`);
+    expect(root().querySelector('.films .film h3')?.textContent).toBe(firstTitle);
+    expect(saved().reviewOrder).toEqual(ranked);
+    await tap('None on this page');
+    expect(root().querySelector('.films .film h3')?.textContent).toBe(FILMS[7].title);
+    cleanup();
+    loadOrder.mockResolvedValue(FILMS.map((f) => f.id));
+    render(<OneNightWatchlist />);
+    await button(`Seen: ${FILMS[7].title}`);
+    expect(heading()).toBe(`Page 2 of ${PAGE_COUNT}`);
+    expect(loadOrder).toHaveBeenCalledTimes(1);
+    expect(saved().reviewOrder).toEqual(ranked);
+  });
+
+  it('keeps the original sequence for a legacy in-progress list', async () => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ page: 2 }));
+    render(<OneNightWatchlist />);
+    await button(`Seen: ${FILMS[16].title}`);
+    expect(heading()).toBe(`Page 3 of ${PAGE_COUNT}`);
+    expect(saved().reviewOrder).toEqual(FILMS.map((f) => f.id));
+    expect(loadOrder).not.toHaveBeenCalled();
+  });
+
+  it('falls back to the original order when the popularity read fails', async () => {
+    loadOrder.mockRejectedValueOnce(new Error('offline'));
+    render(<OneNightWatchlist />);
+    await button(`Seen: ${FILMS[0].title}`);
+    expect(saved().reviewOrder).toEqual(FILMS.map((f) => f.id));
+  });
 
   it('offers to skip after three empty pages in a row, and lets them return', async () => {
     render(<OneNightWatchlist />);

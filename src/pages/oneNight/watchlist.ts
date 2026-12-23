@@ -10,6 +10,8 @@ export type WatchFilm = { id: string; title: string; released: string; genre: st
 export type Watchlist = {
   seen: string[]; want: string[]; name: string; email: string; page: number; done: boolean;
   sendId: string; sent: boolean; unsent: boolean;
+  /** Stable movie order for this browser. Older saves did not have this field. */
+  reviewOrder?: string[];
 };
 export type SortKey = 'featured' | 'title' | 'newest';
 export type FilterKey = 'all' | 'seen' | 'want' | 'unmarked';
@@ -39,6 +41,7 @@ export function parseWatchlist(raw: string | null): Watchlist {
   const saved = value as Record<string, unknown>;
   const ids = (x: unknown) => (Array.isArray(x) ? [...new Set(x.filter((id): id is string => known.has(id)))] : []);
   const seen = ids(saved.seen);
+  const reviewOrder = ids(saved.reviewOrder);
   return {
     seen,
     want: ids(saved.want).filter((id) => !seen.includes(id)),
@@ -49,6 +52,7 @@ export function parseWatchlist(raw: string | null): Watchlist {
     sendId: typeof saved.sendId === 'string' ? saved.sendId : '',
     sent: saved.sent === true && typeof saved.sendId === 'string' && saved.sendId !== '',
     unsent: saved.unsent === true,
+    ...(reviewOrder.length ? { reviewOrder } : {}),
   };
 }
 
@@ -74,7 +78,50 @@ export function toggleWant(list: Watchlist, id: string): Watchlist {
     : { ...list, want: [...list.want, id], seen: without(list.seen, id) };
 }
 
-export const pageFilms = (page: number) => FILMS.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+/** A previous visitor keeps their paging sequence, including after a reload. New titles are appended. */
+export function filmsInReviewOrder(films: WatchFilm[], ids?: string[]): WatchFilm[] {
+  if (!ids?.length) return films;
+  const byId = new Map(films.map((film) => [film.id, film]));
+  const ordered: WatchFilm[] = [];
+  for (const id of ids) {
+    const film = byId.get(id);
+    if (film) {
+      ordered.push(film);
+      byId.delete(id);
+    }
+  }
+  return [...ordered, ...byId.values()];
+}
+
+/** Older saved lists keep their original order rather than skipping/repeating films. */
+export function hasReviewProgress(list: Watchlist): boolean {
+  return list.page > 0 || list.done || list.sent || list.seen.length > 0 || list.want.length > 0
+    || Boolean(list.sendId || list.name || list.email);
+}
+
+export type AnonymousPicks = { seen: unknown; want: unknown };
+
+/** Seen count first, then want-to-see; editorial file order breaks remaining ties. */
+export function rankByGuestPicks(films: WatchFilm[], picks: AnonymousPicks[]): WatchFilm[] {
+  const counts = new Map(films.map((film) => [film.id, { seen: 0, want: 0 }]));
+  const filmIds = (value: unknown) => new Set(Array.isArray(value)
+    ? value.filter((id): id is string => typeof id === 'string' && counts.has(id)) : []);
+  for (const record of picks) {
+    const seen = filmIds(record.seen);
+    for (const id of seen) counts.get(id)!.seen++;
+    for (const id of filmIds(record.want)) {
+      // A malformed submission should never count the same film twice for one person.
+      if (!seen.has(id)) counts.get(id)!.want++;
+    }
+  }
+  return [...films].sort((a, b) => {
+    const x = counts.get(a.id)!;
+    const y = counts.get(b.id)!;
+    return y.seen - x.seen || y.want - x.want;
+  });
+}
+
+export const pageFilms = (page: number, films = FILMS) => films.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
 
 /** Moves on from the current review page, finishing after the last one. */
 export function nextPage(list: Watchlist): Watchlist {

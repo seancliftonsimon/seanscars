@@ -6,8 +6,9 @@ import WatchlistFilm from './WatchlistFilm';
 import WatchlistReview from './WatchlistReview';
 import { useWatchlist } from './useWatchlist';
 import { newPicksId, sendPicks } from '../../services/watchlistSubmit';
+import { loadGuestPickOrder } from '../../services/watchlistPopularity';
 import {
-  FILMS, PAGE_COUNT, byGenre, pickFilm, visibleFilms,
+  FILMS, PAGE_COUNT, byGenre, filmsInReviewOrder, hasReviewProgress, pickFilm, visibleFilms,
   type FilterKey, type SortKey, type WatchFilm, type Watchlist,
 } from './watchlist';
 
@@ -22,6 +23,24 @@ export default function OneNightWatchlist() {
   const [query, setQuery] = useState('');
   const [pick, setPick] = useState<WatchFilm | null>(null);
 
+  // New visitors receive a fresh ranking once, before their first page appears.
+  // Returning visitors retain the original sequence so reloads cannot skip or repeat titles.
+  const order = filmsInReviewOrder(FILMS, list.reviewOrder);
+  const needsOrder = !list.reviewOrder?.length && !hasReviewProgress(list);
+  useEffect(() => {
+    if (list.reviewOrder?.length) return;
+    let cancelled = false;
+    const persist = (ids: string[]) => {
+      if (!cancelled) store((now) => now.reviewOrder?.length ? now : {
+        ...now,
+        reviewOrder: hasReviewProgress(now) ? FILMS.map((f) => f.id) : ids,
+      });
+    };
+    if (hasReviewProgress(list)) persist(FILMS.map((f) => f.id));
+    else void loadGuestPickOrder().then(persist, () => persist(FILMS.map((f) => f.id)));
+    return () => { cancelled = true; };
+  }, [list, store]);
+
   const seenCount = list.seen.length;
   const wantCount = list.want.length;
   const genres = byGenre(list.seen);
@@ -30,7 +49,7 @@ export default function OneNightWatchlist() {
     if (justDone) summaryRef.current?.focus({ preventScroll: true });
   }, [justDone]);
 
-  const films = visibleFilms(FILMS, list, filter, sort, query);
+  const films = visibleFilms(order, list, filter, sort, query);
   const filters: { key: FilterKey; label: string; count: number }[] = [
     { key: 'all', label: 'All', count: FILMS.length },
     { key: 'seen', label: 'Seen', count: list.seen.length },
@@ -89,8 +108,8 @@ export default function OneNightWatchlist() {
     </div>
 
     <main id="main" tabIndex={-1}>
-      {reviewing ? <>
-        <WatchlistReview list={list} change={change} onDone={finish} onFullList={() => { setReviewing(false); window.scrollTo(0, 0); }} />
+      {needsOrder ? <section className="shell review"><p role="status">Loading movies…</p></section> : reviewing ? <>
+        <WatchlistReview list={list} order={order} change={change} onDone={finish} onFullList={() => { setReviewing(false); window.scrollTo(0, 0); }} />
         <div className="shell review-note">{savedNote}</div>
       </> : <>
       <section className="shell watch-summary" aria-labelledby="summary-heading">
@@ -123,7 +142,7 @@ export default function OneNightWatchlist() {
           <input type="search" aria-label="Search movies" placeholder="Search movies" value={query} onChange={(e) => setQuery(e.target.value)} />
           <label className="watch-sort"><span>Sort by</span>
             <select value={sort} onChange={(e) => setSort(e.target.value as SortKey)}>
-              <option value="featured">Featured</option>
+              <option value="featured">Popular</option>
               <option value="title">Title</option>
               <option value="newest">Newest</option>
             </select>

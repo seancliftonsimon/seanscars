@@ -56,6 +56,16 @@ card (`watchlistCard.ts`) with the same chart and every film, growing as tall as
 it needs. The list lives in the browser (`localStorage`,
 `seanscars:watchlist:2026`). `WatchlistPromo.tsx` advertises it on the homepage.
 
+- **Ordering:** a new browser reads this season's submitted selections using the
+  Firestore REST query in `src/services/watchlistPopularity.ts`, projected to
+  `seen` and `want` only. It ranks films by seen count, then want count, then
+  original editorial order. The ordered IDs are saved locally once, so page
+  numbers stay stable for returning guests (including pre-update saves).
+  On a refused/slow/offline read, the curated order is used. No picks, names,
+  emails or counts are added to any public-facing display; no rules changes or
+  extra writes are needed.
+
+
 - **Sending:** the card asks for a name (email optional) and saves the picks to
   Firestore `watchlists/{id}` (`src/services/watchlistSubmit.ts`), one record per
   browser. Until then the page shows only the card's torn-off top. The RSVP
